@@ -101,6 +101,25 @@ has a **Refresh scores** button that re-runs just the score lookup.
 The existing findings (ratings + tasting notes with source links)
 still work alongside them.
 
+## What drinkers say
+
+When every trusted critic score for a wine comes back "No score
+published", the wine's page shows a "What drinkers say" section
+instead of leaving the scores area blank. It pulls community &
+customer reviews from `POST /api/drinkers`: retailer customer
+reviews (Majestic, Waitrose Cellar, The Wine Society, Laithwaites
+and similar UK shops), CellarTracker community tasting notes, and —
+best-effort only, from search snippets — Vivino ratings. Each entry
+shows the source, a star rating where one exists, a short review
+quote and a link to the source, clearly labelled as drinker reviews
+so they are never confused with critic scores. A review is only
+shown when its page names the exact wine, and a rating must sit next
+to "out of 5" / "/5" / "stars" wording; if nothing is found the
+section says so honestly. **Refresh scores** refreshes both the
+critic scores and the drinker reviews in one tap, and the auto-pull
+picks them up too. Results save on the wine (`w.drinkerReviews`,
+`w.drinkerReviewsAt`).
+
 `vercel.json` registers one cron job: `0 7 * * *` → 
 `/api/cron/price-watch`, every day at 07:00 UTC. It checks up to 6
 wishlist bottles per run (oldest-checked first), updates each bottle's
@@ -129,6 +148,7 @@ is exempt from the password gate for that reason.
 | `POST /api/auth` | Check the password, set the `wc_auth` cookie (30 days). `DELETE` signs out. |
 | `POST /api/search` | Server-side web search (DuckDuckGo via Jina Reader, Brave fallback) — the same search the phone used to run, now from the server so it is not rate-limited per phone. |
 | `POST /api/scores` | Score lookup across trusted sources only — CellarTracker (community), Decanter, Wine Spectator, Wine Enthusiast, James Suckling, Wine-Searcher. One entry per source, `score: null` when nothing is published. Vivino and other login-walled sources are deliberately not queried. |
+| `POST /api/drinkers` | "What drinkers say": community & customer reviews for a wine — retailer customer reviews, CellarTracker community tasting notes, and best-effort Vivino ratings from search snippets. Shown on the wine's page only when every trusted critic score is empty. Empty array when nothing is found — never a guess. |
 | `GET /api/fetch?url=…` | Server text proxy for lookup pages (allowlisted hosts, 5 MB cap). |
 | `GET /api/fetch-blob?url=…` | Server image proxy, returns a base64 data URL (image only, 2.5 KB–12 MB). |
 | `GET /api/cron/price-watch` | Daily wishlist price check (CRON_SECRET Bearer token). |
@@ -213,7 +233,13 @@ price history. Score lookup verified locally 2026-12-11 via
 97.3/100 (31 community reviews) and Wine-Searcher 98/100 (critic
 score); Errazuriz Reserva Estate Malbec 2024 returned no score from
 any of the six sources, confirmed honest by a general web search
-showing no published critic score for that vintage. Not verified in a real browser: the in-app photo
+showing no published critic score for that vintage. Drinker lookup
+verified locally 2026-12-11 via `POST /api/drinkers`: Château
+Margaux 2015 returned one genuine CellarTracker community note,
+Catena Malbec 2023 returned one genuine community note, and
+Errazuriz Reserva Estate Malbec 2024 returned no reviews, confirmed
+honest by a general web search showing no published drinker reviews
+for that wine. Not verified in a real browser: the in-app photo
 capture / OCR flow and the backup import click-through — they use the
 same code paths as the GitHub Pages version, but nobody has tapped
 them in this build yet.
