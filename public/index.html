@@ -673,6 +673,13 @@
   .ocr-box{background:var(--surface-3)}
   .ocr-lines button{background:var(--surface);border-color:var(--border)}
   .lookup-status{color:var(--dim)}
+/* What drinkers say — community & customer reviews (notebook look).
+   Entries reuse the .finding card from the scores section, so the
+   burgundy star rating and 1px rules already apply; this only keeps
+   the list tidy. */
+.drinkers{display:flex;flex-direction:column}
+.drinkers .finding{margin-bottom:2px}
+.drinkers .finding:last-of-type{padding-bottom:2px}
 </style>
 </head>
 <body>
@@ -1193,6 +1200,68 @@ function scoresSectionHTML(scores){
   }).join("") + "</div>";
 }
 
+/* ---------- what drinkers say (community & customer reviews) ----------
+   Shown on a wine's page only when every trusted critic score came
+   back "No score published" — a blank scores section is a poor answer
+   when drinkers have reviewed the bottle. Entries come from the
+   server (/api/drinkers): retailer customer reviews, CellarTracker
+   community tasting notes and, best-effort only, Vivino ratings
+   picked up from search results. Never a guess: a review is only
+   shown when its page names the exact wine. */
+function sanitizeDrinkerReviews(reviews){
+  if (!Array.isArray(reviews)) return [];
+  return reviews.filter(function(r){
+    return r && typeof r.source === "string" && r.source.length > 0;
+  }).slice(0, 8).map(function(r){
+    return { source: r.source.slice(0, 80),
+      rating: r.rating == null ? null : String(r.rating).slice(0, 8),
+      scale: r.scale == null ? null : String(r.scale).slice(0, 8),
+      text: r.text == null ? null : String(r.text).slice(0, 600),
+      sourceUrl: safeUrl(r.sourceUrl),
+      checkedAt: typeof r.checkedAt === "string" ? r.checkedAt.slice(0, 10) : null };
+  });
+}
+function fetchServerDrinkers(identity){
+  /* Never throws: a failed lookup means "no reviews this time", not a
+     broken save. The existing scores lookup still runs either way. */
+  return fetch("/api/drinkers", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: identity.name || "", producer: identity.producer || "",
+      vintage: identity.vintage || "", grapes: identity.grapes || "",
+      region: identity.region || "", country: identity.country || "" })
+  }).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(j){
+    if (!j || !Array.isArray(j.reviews)) return null;
+    return sanitizeDrinkerReviews(j.reviews);
+  }).catch(function(){ return null; });
+}
+function scoresAllEmpty(scores){
+  var list = sanitizeScores(scores);
+  return list.length > 0 && list.every(function(s){ return !s.score; });
+}
+function drinkersSectionHTML(w){
+  if (!scoresAllEmpty(w.scores)) return "";
+  var list = sanitizeDrinkerReviews(w.drinkerReviews);
+  var html = '<h3 class="sec">What drinkers say</h3>'
+    + '<p class="muted" style="margin:0 0 10px">Community &amp; customer reviews — not critic scores.</p>';
+  if (!list.length)
+    return html + '<div id="detail-drinkers"><p class="muted" style="margin:0">No drinker reviews found yet — tap Refresh scores below to check again.</p></div>';
+  html += '<div class="drinkers" id="detail-drinkers">' + list.map(function(r){
+    var url = safeUrl(r.sourceUrl);
+    return '<div class="finding"><div class="top"><span class="source">' + esc(r.source) + "</span>"
+      + (r.rating ? '<span class="score">★ ' + esc(r.rating) + esc(r.scale || "/5") + "</span>" : "")
+      + "</div>"
+      + (r.text ? "<p>" + esc(r.text) + "</p>" : "")
+      + (url ? '<a class="source-link" target="_blank" rel="noopener" href="' + esc(url) + '">Read at '
+          + esc(sourceName(url)) + " ↗</a>" : "")
+      + "</div>";
+  }).join("") + "</div>";
+  if (w.drinkerReviewsAt)
+    html += '<p class="checked">Reviews checked ' + esc(fmtDate(w.drinkerReviewsAt)) + ".</p>";
+  return html;
+}
 var $ = function(s, r){ return (r||document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -3351,8 +3420,10 @@ function lookupWine(identity, opts){
        the findings — one entry per source, null when nothing is
        published. A failed scores call leaves the wine's existing
        scores alone. */
-    return fetchServerScores(identity).then(function(scores){
+    return Promise.all([fetchServerScores(identity), fetchServerDrinkers(identity)]).then(function(res){
+      var scores = res[0], drinkers = res[1];
       if (scores) out.scores = scores;
+      if (drinkers) out.drinkerReviews = drinkers;
       /* Only cache a lookup that actually pulled an image. Caching an
          image-less result meant every later Refresh in the same session
          instantly returned the same failure and never searched again. */
@@ -3411,6 +3482,8 @@ function lookupSummary(lookup){
   if (ratings) parts.push(ratings + (ratings === 1 ? " score" : " scores"));
   var scored = (lookup.scores || []).filter(function(s){ return s.score; }).length;
   if (scored) parts.push(scored + (scored === 1 ? " trusted score" : " trusted scores"));
+  var drinkers = (lookup.drinkerReviews || []).length;
+  if (drinkers) parts.push(drinkers + (drinkers === 1 ? " drinker review" : " drinker reviews"));
   if (notes) parts.push(notes + (notes === 1 ? " tasting note" : " tasting notes"));
   if (lookup.officialPhoto)
     parts.push(lookup.officialLabel === "Official image"
@@ -3421,6 +3494,7 @@ function lookupSummary(lookup){
 /* ---------- add / edit form ---------- */
 var formState = { id:null, list:"cellar", photo:null, facts:[], findings:[],
   scores:[], scoresAt:null,
+  drinkerReviews:[], drinkerReviewsAt:null,
   officialPhoto:null, officialSource:null, officialSourceUrl:null, officialLabel:null,
   lookupAt:null, lookupKey:"", styleAuto:true, lookupSeq:0,
   savedId:null, officialRemoved:false };
@@ -3542,6 +3616,7 @@ function applyLookupToForm(lookup, identity){
   if ((lookup.findings && lookup.findings.length) || !formState.findings.length)
     formState.findings = lookup.findings || [];
   if (lookup.scores) { formState.scores = lookup.scores; formState.scoresAt = lookup.lookupAt || todayISO(); }
+  if (lookup.drinkerReviews) { formState.drinkerReviews = lookup.drinkerReviews; formState.drinkerReviewsAt = lookup.lookupAt || todayISO(); }
   if (lookup.officialPhoto){
     formState.officialPhoto = lookup.officialPhoto;
     formState.officialSource = lookup.officialSource || null;
@@ -3587,6 +3662,9 @@ function attachLookupToSavedWine(lookup, identity){
   if (lookup.scores && !(w.scores && w.scores.length)){
     w.scores = lookup.scores; w.scoresAt = lookup.lookupAt || todayISO(); changed = true;
   }
+  if (lookup.drinkerReviews && !(w.drinkerReviews && w.drinkerReviews.length)){
+    w.drinkerReviews = lookup.drinkerReviews; w.drinkerReviewsAt = lookup.lookupAt || todayISO(); changed = true;
+  }
   ["region","country","grapes"].forEach(function(k){
     if (lookup.fields && lookup.fields[k] && !w[k]){ w[k] = lookup.fields[k]; changed = true; }
   });
@@ -3631,7 +3709,7 @@ $("#btn-form-lookup").addEventListener("click", function(){ runFormLookup(true);
   $("#wine-form").elements[k].addEventListener("input", function(){
     if (!formState.lookupKey) return;
     if (identityKey(formIdentity()) !== formState.lookupKey){
-      formState.facts = []; formState.findings = []; formState.scores = []; formState.scoresAt = null; formState.lookupAt = null;
+      formState.facts = []; formState.findings = []; formState.scores = []; formState.scoresAt = null; formState.drinkerReviews = []; formState.drinkerReviewsAt = null; formState.lookupAt = null;
       /* Keep the bottle image: correcting a name or adding the vintage
          after a lookup used to wipe it, and saving then lost it for
          good. Auto-fill replaces it if the wine really has changed,
@@ -3689,6 +3767,8 @@ function openForm(wine, preset){
       formState.findings = preset.findings || [];
       formState.scores = preset.scores || [];
       formState.scoresAt = preset.scoresAt || null;
+      formState.drinkerReviews = preset.drinkerReviews || [];
+      formState.drinkerReviewsAt = preset.drinkerReviewsAt || null;
       formState.lookupAt = preset.lookupAt || null;
       if (preset.facts || preset.findings || preset.officialPhoto) formState.lookupKey = identityKey(preset);
       setFormList(preset.list || "cellar");
@@ -3717,6 +3797,7 @@ $("#wine-form").addEventListener("submit", function(e){
     flavours: formFlavours.slice(),
     acidity: formTasting.acidity || 0, tannin: formTasting.tannin || 0, body: formTasting.body || 0,
     findings: formState.findings, scores: formState.scores, scoresAt: formState.scoresAt,
+    drinkerReviews: formState.drinkerReviews, drinkerReviewsAt: formState.drinkerReviewsAt,
     lookupAt: formState.lookupAt,
     officialPhoto: formState.officialPhoto, officialSource: formState.officialSource,
     officialSourceUrl: formState.officialSourceUrl, officialLabel: formState.officialLabel
@@ -3947,6 +4028,8 @@ function shopAdd(list){
     findings: shopLookup ? shopLookup.findings : [],
     scores: shopLookup ? shopLookup.scores : [],
     scoresAt: shopLookup ? shopLookup.lookupAt : null,
+    drinkerReviews: shopLookup ? shopLookup.drinkerReviews : [],
+    drinkerReviewsAt: shopLookup ? shopLookup.lookupAt : null,
     lookupAt: shopLookup ? shopLookup.lookupAt : null,
     officialPhoto: shopLookup ? shopLookup.officialPhoto : null,
     officialSource: shopLookup ? shopLookup.officialSource : null,
@@ -4076,6 +4159,7 @@ function openDetail(id, keepOpen){
     + '</button></div>'
     + '<h3 class="sec">Scores from trusted sources</h3><div id="detail-scores">' + scoresSectionHTML(w.scores) + '</div>'
     + (w.scoresAt ? '<p class="checked">Scores checked ' + esc(fmtDate(w.scoresAt)) + ".</p>" : "")
+    + drinkersSectionHTML(w)
     + '<p class="lookup-status" id="detail-scores-status" role="status"></p>'
     + '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="btn-refresh-scores">Refresh scores</button></div>'
     + '<h3 class="sec">More on the web</h3><div class="lookup">'
@@ -4136,6 +4220,7 @@ function openDetail(id, keepOpen){
       if ((lookup.findings && lookup.findings.length) || !(w.findings && w.findings.length))
         w.findings = lookup.findings;
       if (lookup.scores) { w.scores = lookup.scores; w.scoresAt = lookup.lookupAt; }
+      if (lookup.drinkerReviews) { w.drinkerReviews = lookup.drinkerReviews; w.drinkerReviewsAt = lookup.lookupAt; }
       if (lookup.officialPhoto){
         w.officialPhoto = lookup.officialPhoto;
         w.officialSource = lookup.officialSource || null;
@@ -4168,22 +4253,27 @@ function openDetail(id, keepOpen){
   if (scoresBtn) scoresBtn.addEventListener("click", function(){
     scoresBtn.disabled = true; scoresBtn.textContent = "Checking scores…";
     var status = $("#detail-scores-status");
-    if (status) status.textContent = "Checking trusted sources for " +
+    if (status) status.textContent = "Checking trusted sources and drinker reviews for " +
       [w.producer, w.name, w.vintage].filter(Boolean).join(" ") + "…";
-    fetchServerScores(w).then(function(scores){
+    Promise.all([fetchServerScores(w), fetchServerDrinkers(w)]).then(function(res){
+      var scores = res[0], drinkers = res[1];
       if (!byId(id)) return; /* deleted while looking up */
-      if (!scores){
+      if (!scores && !drinkers){
         scoresBtn.disabled = false; scoresBtn.textContent = "Refresh scores";
-        toast("The scores lookup could not reach the server — try again.");
+        toast("The lookup could not reach the server — try again.");
         return;
       }
-      w.scores = scores; w.scoresAt = todayISO();
+      if (scores){ w.scores = scores; w.scoresAt = todayISO(); }
+      if (drinkers){ w.drinkerReviews = drinkers; w.drinkerReviewsAt = todayISO(); }
       save().then(function(ok){
         render(); openDetail(id, true);
-        if (!ok){ toast("Scores pulled in, but saving failed — export a backup, then try again."); return; }
-        var n = scores.filter(function(s){ return s.score; }).length;
+        if (!ok){ toast("Pulled in, but saving failed — export a backup, then try again."); return; }
+        var n = scores ? scores.filter(function(s){ return s.score; }).length : 0;
+        var m = drinkers ? drinkers.length : 0;
         toast(n ? "Found scores from " + n + " of " + scores.length + " trusted sources."
-          : "No published scores found for this one yet.");
+          + (m ? " Plus " + m + " drinker review" + (m === 1 ? "" : "s") + "." : "")
+          : (m ? "No published scores, but found " + m + " drinker review" + (m === 1 ? "" : "s") + "."
+          : "No published scores found for this one yet."));
       });
     });
   });
@@ -7063,6 +7153,7 @@ $("#file-import").addEventListener("change", function(e){
       w.facts = sanitizeFacts(w.facts);
       w.findings = sanitizeFindings(w.findings);
       w.scores = sanitizeScores(w.scores);
+      w.drinkerReviews = sanitizeDrinkerReviews(w.drinkerReviews);
       w.lookupAt = typeof w.lookupAt === "string" ? w.lookupAt : null;
       w.imageTriedAt = typeof w.imageTriedAt === "string" ? w.imageTriedAt : null;
       w.imageOptOut = w.imageOptOut === true;
@@ -7169,6 +7260,7 @@ function initFromDevice(){
       w.facts = sanitizeFacts(w.facts);
       w.findings = sanitizeFindings(w.findings);
       w.scores = sanitizeScores(w.scores);
+      w.drinkerReviews = sanitizeDrinkerReviews(w.drinkerReviews);
       w.lookupAt = typeof w.lookupAt === "string" ? w.lookupAt : null;
       w.imageTriedAt = typeof w.imageTriedAt === "string" ? w.imageTriedAt : null;
       w.imageOptOut = w.imageOptOut === true;
