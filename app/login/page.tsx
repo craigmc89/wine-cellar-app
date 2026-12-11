@@ -40,9 +40,9 @@ function LoginForm() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#171014",
-        color: "#f3e9d2",
-        fontFamily: "Georgia, 'Times New Roman', serif",
+        background: "#F7F4EE",
+        color: "#1F1B18",
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
         padding: 20,
       }}
     >
@@ -51,22 +51,22 @@ function LoginForm() {
         style={{
           width: "100%",
           maxWidth: 360,
-          background: "#241a20",
-          border: "1px solid #4a3530",
-          borderRadius: 16,
+          background: "#FFFDF9",
+          border: "1px solid #E2DBD0",
+          borderRadius: 12,
           padding: 28,
           boxSizing: "border-box",
         }}
       >
         <div style={{ fontSize: 40, textAlign: "center" }}>🍷</div>
-        <h1 style={{ textAlign: "center", margin: "8px 0 4px", fontSize: 26 }}>
+        <h1 style={{ textAlign: "center", margin: "8px 0 4px", fontSize: 26, fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif" }}>
           Wine Cellar
         </h1>
-        <p style={{ textAlign: "center", color: "#c9b8a3", margin: "0 0 20px" }}>
+        <p style={{ textAlign: "center", color: "#665E57", margin: "0 0 20px" }}>
           Enter the cellar password to open your wines.
         </p>
         {setup && (
-          <p style={{ color: "#e8b34b", fontSize: 14 }}>
+          <p style={{ color: "#6E2133", fontSize: 14 }}>
             The server has no password set yet. Add WINE_APP_PASSWORD in the
             Vercel dashboard, redeploy, and come back here.
           </p>
@@ -84,13 +84,13 @@ function LoginForm() {
             padding: "12px 14px",
             fontSize: 16,
             borderRadius: 10,
-            border: "1px solid #6b4f3a",
-            background: "#171014",
-            color: "#f3e9d2",
+            border: "1px solid #E2DBD0",
+            background: "#EFEAE0",
+            color: "#1F1B18",
             marginBottom: 12,
           }}
         />
-        {error && <p style={{ color: "#e88", margin: "0 0 12px" }}>{error}</p>}
+        {error && <p style={{ color: "#A33B2E", margin: "0 0 12px" }}>{error}</p>}
         <button
           type="submit"
           disabled={busy || !password}
@@ -98,10 +98,10 @@ function LoginForm() {
             width: "100%",
             padding: "12px",
             fontSize: 16,
-            borderRadius: 10,
+            borderRadius: 12,
             border: "none",
-            background: "#c9a227",
-            color: "#171014",
+            background: "#6E2133",
+            color: "#FFFDF9",
             fontWeight: 700,
             cursor: busy || !password ? "default" : "pointer",
             opacity: busy || !password ? 0.6 : 1,
