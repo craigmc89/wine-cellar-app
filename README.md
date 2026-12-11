@@ -10,9 +10,10 @@ the app is closed.
 ## What it is
 
 - **Frontend:** the existing single-file dashboard (`public/index.html`,
-  dark cellar-journal design, gold serif stats), served as-is. It was
-  patched minimally — see `PATCHES.md` — so it reads/writes the server
-  instead of browser storage, and calls server proxies for its lookups.
+  warm tasting-notebook design — linen background, burgundy accents,
+  serif bottle names), served as-is. It was patched minimally — see
+  `PATCHES.md` — so it reads/writes the server instead of browser
+  storage, and calls server proxies for its lookups.
 - **Backend:** Next.js 15 App Router (thin shell around that page).
 - **Database:** Vercel Postgres (Neon-backed), one row holding the whole
   cellar snapshot as JSONB — wines, drink log, wishlist, prices,
@@ -157,6 +158,21 @@ auth cookie; the middleware redirects to `/login` without one.
   headings, small-caps fact labels), readable type on a phone,
   subtle depth on cards and sheets, and polished button states.
   Layout order and every feature are unchanged.
+- **Warm tasting-notebook restyle:** replaces the dark cellar-journal
+  look throughout (including the login page) with a linen notebook:
+  #F7F4EE background, #FFFDF9 cards, deep burgundy #6E2133 primary,
+  Fraunces serif bottle names, Inter UI, flat 12px cards, pill filter
+  chips, 3:4 thumbnails. Wine rows show only photo (or monogram),
+  vintage + name, producer · region, and a right-aligned rating with
+  a tiny style dot. The quick-log form puts photo, name, vintage,
+  rating, flavours and a short note up front, with grape / region /
+  price / venue / count behind a "More details" disclosure. Optional
+  flavour chips and 1–5 steppers (acidity, tannin, body) on the
+  add/edit form and the log-a-drink form, saved with the entry. Empty
+  state: "Log the bottle on your table" with one button. No feature
+  was removed — everything that used to show on a card is still on
+  the wine's own page. Applied by `scripts/patch-notebook.py`
+  (snippets in `scripts/snippets/`); see `PATCHES.md`.
 
 ## Run locally
 
