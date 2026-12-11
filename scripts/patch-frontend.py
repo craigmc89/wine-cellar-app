@@ -116,6 +116,63 @@ function serverFetchBlob(url, timeoutMs){
 '''
 
 
+SCORES_JS = '''
+/* ---------- scores from trusted sources (server lookup) ----------
+   One score per trusted source — CellarTracker community, Decanter,
+   Wine Spectator, Wine Enthusiast, James Suckling, Wine-Searcher —
+   fetched by the server, so the phone never has to scrape. A source
+   with no published score for the wine comes back with score null and
+   is shown as "No score published", never a guess. Scores live on the
+   wine (w.scores) and are saved with the cellar. */
+var SCORE_SOURCE_ORDER = ["CellarTracker","Decanter","Wine Spectator","Wine Enthusiast","James Suckling","Wine-Searcher"];
+function sanitizeScores(scores){
+  if (!Array.isArray(scores)) return [];
+  return scores.filter(function(s){
+    return s && typeof s.source === "string" && SCORE_SOURCE_ORDER.indexOf(s.source) !== -1;
+  }).slice(0, 8).map(function(s){
+    return { source: s.source, score: s.score == null ? null : String(s.score).slice(0, 8),
+      scale: s.scale == null ? "/100" : String(s.scale).slice(0, 8),
+      sourceUrl: safeUrl(s.sourceUrl),
+      text: s.text == null ? null : String(s.text).slice(0, 120),
+      checkedAt: typeof s.checkedAt === "string" ? s.checkedAt.slice(0, 10) : null };
+  });
+}
+function fetchServerScores(identity){
+  /* Never throws: a failed lookup means "no scores this time", not a
+     broken save. The existing findings lookup still runs either way. */
+  return fetch("/api/scores", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: identity.name || "", producer: identity.producer || "",
+      vintage: identity.vintage || "", grapes: identity.grapes || "",
+      region: identity.region || "", country: identity.country || "" })
+  }).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(j){
+    if (!j || !Array.isArray(j.scores)) return null;
+    return sanitizeScores(j.scores);
+  }).catch(function(){ return null; });
+}
+function scoresSectionHTML(scores){
+  var list = sanitizeScores(scores);
+  if (!list.length) return '<p class="muted" style="margin:0">No scores pulled in yet — tap Refresh scores below.</p>';
+  return '<div class="scores">' + list.map(function(s){
+    var url = safeUrl(s.sourceUrl);
+    return '<div class="finding"><div class="top"><span class="source">' + esc(s.source)
+      + (s.source === "CellarTracker" ? " community" : "") + "</span>"
+      + (s.score
+          ? '<span class="score">' + esc(s.score) + esc(s.scale || "/100") + "</span>"
+          : '<span class="muted">No score published</span>')
+      + "</div>"
+      + (s.text ? "<p>" + esc(s.text) + "</p>" : "")
+      + (url ? '<a class="source-link" target="_blank" rel="noopener" href="' + esc(url) + '">Read at '
+          + esc(sourceName(url)) + " ↗</a>" : "")
+      + "</div>";
+  }).join("") + "</div>";
+}
+'''
+
+
 def replace_once(text, old, new, label):
     n = text.count(old)
     if n != 1:
@@ -143,7 +200,7 @@ def main():
     text = replace_once(
         text,
         'var STORE_KEY = "wine-cellar-v1";',
-        'var STORE_KEY = "wine-cellar-v1";\n' + ADAPTER,
+        'var STORE_KEY = "wine-cellar-v1";\n' + ADAPTER + SCORES_JS,
         "adapter insert",
     )
 
@@ -291,6 +348,166 @@ function initFromDevice(){
   paintWatchAuto();
   syncServerSoon();""",
         "watch toggle sync",
+    )
+
+    # 6b. Scores from trusted sources (server lookup).
+    # lookupWine() also fetches the per-source scores and carries them
+    # on the lookup object, so scan / add / shop / refresh all pick
+    # them up without a second lookup path.
+    text = replace_once(
+        text,
+        """    /* Only cache a lookup that actually pulled an image. Caching an
+       image-less result meant every later Refresh in the same session
+       instantly returned the same failure and never searched again. */
+    if (official) lookupCache[key] = out;
+    return out;""",
+        """    /* Scores come from the server's trusted-source lookup, alongside
+       the findings — one entry per source, null when nothing is
+       published. A failed scores call leaves the wine's existing
+       scores alone. */
+    return fetchServerScores(identity).then(function(scores){
+      if (scores) out.scores = scores;
+      /* Only cache a lookup that actually pulled an image. Caching an
+         image-less result meant every later Refresh in the same session
+         instantly returned the same failure and never searched again. */
+      if (official) lookupCache[key] = out;
+      return out;
+    });""",
+        "lookupWine server scores",
+    )
+    # lookupSummary counts the trusted scores too.
+    text = replace_once(
+        text,
+        """  if (ratings) parts.push(ratings + (ratings === 1 ? " score" : " scores"));""",
+        """  if (ratings) parts.push(ratings + (ratings === 1 ? " score" : " scores"));
+  var scored = (lookup.scores || []).filter(function(s){ return s.score; }).length;
+  if (scored) parts.push(scored + (scored === 1 ? " trusted score" : " trusted scores"));""",
+        "lookupSummary trusted scores",
+    )
+    # formState carries scores through add / edit.
+    text = replace_once(
+        text,
+        """var formState = { id:null, list:"cellar", photo:null, facts:[], findings:[],
+  officialPhoto:null, officialSource:null, officialSourceUrl:null, officialLabel:null,
+  lookupAt:null, lookupKey:"", styleAuto:true, lookupSeq:0,
+  savedId:null, officialRemoved:false };""",
+        """var formState = { id:null, list:"cellar", photo:null, facts:[], findings:[],
+  scores:[], scoresAt:null,
+  officialPhoto:null, officialSource:null, officialSourceUrl:null, officialLabel:null,
+  lookupAt:null, lookupKey:"", styleAuto:true, lookupSeq:0,
+  savedId:null, officialRemoved:false };""",
+        "formState scores",
+    )
+    text = replace_once(
+        text,
+        """  if ((lookup.findings && lookup.findings.length) || !formState.findings.length)
+    formState.findings = lookup.findings || [];""",
+        """  if ((lookup.findings && lookup.findings.length) || !formState.findings.length)
+    formState.findings = lookup.findings || [];
+  if (lookup.scores) { formState.scores = lookup.scores; formState.scoresAt = lookup.lookupAt || todayISO(); }""",
+        "applyLookupToForm scores",
+    )
+    text = replace_once(
+        text,
+        """  if (lookup.findings && lookup.findings.length && !(w.findings && w.findings.length)){
+    w.findings = lookup.findings; changed = true;
+  }""",
+        """  if (lookup.findings && lookup.findings.length && !(w.findings && w.findings.length)){
+    w.findings = lookup.findings; changed = true;
+  }
+  if (lookup.scores && !(w.scores && w.scores.length)){
+    w.scores = lookup.scores; w.scoresAt = lookup.lookupAt || todayISO(); changed = true;
+  }""",
+        "attachLookupToSavedWine scores",
+    )
+    text = replace_once(
+        text,
+        """      formState.facts = []; formState.findings = []; formState.lookupAt = null;""",
+        """      formState.facts = []; formState.findings = []; formState.scores = []; formState.scoresAt = null; formState.lookupAt = null;""",
+        "identity change clears scores",
+    )
+    text = replace_once(
+        text,
+        """      formState.facts = preset.facts || [];
+      formState.findings = preset.findings || [];""",
+        """      formState.facts = preset.facts || [];
+      formState.findings = preset.findings || [];
+      formState.scores = preset.scores || [];
+      formState.scoresAt = preset.scoresAt || null;""",
+        "preset scores",
+    )
+    text = replace_once(
+        text,
+        """    findings: shopLookup ? shopLookup.findings : [],""",
+        """    findings: shopLookup ? shopLookup.findings : [],
+    scores: shopLookup ? shopLookup.scores : [],
+    scoresAt: shopLookup ? shopLookup.lookupAt : null,""",
+        "shop preset scores",
+    )
+    text = replace_once(
+        text,
+        """    findings: formState.findings, lookupAt: formState.lookupAt,""",
+        """    findings: formState.findings, scores: formState.scores, scoresAt: formState.scoresAt,
+    lookupAt: formState.lookupAt,""",
+        "form save scores",
+    )
+    # Wine detail page: scores section + Refresh scores button.
+    text = replace_once(
+        text,
+        """    + '<h3 class="sec">More on the web</h3><div class="lookup">'""",
+        """    + '<h3 class="sec">Scores from trusted sources</h3><div id="detail-scores">' + scoresSectionHTML(w.scores) + '</div>'
+    + (w.scoresAt ? '<p class="checked">Scores checked ' + esc(fmtDate(w.scoresAt)) + ".</p>" : "")
+    + '<p class="lookup-status" id="detail-scores-status" role="status"></p>'
+    + '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="btn-refresh-scores">Refresh scores</button></div>'
+    + '<h3 class="sec">More on the web</h3><div class="lookup">'""",
+        "detail scores section",
+    )
+    text = replace_once(
+        text,
+        """      if ((lookup.findings && lookup.findings.length) || !(w.findings && w.findings.length))
+        w.findings = lookup.findings;""",
+        """      if ((lookup.findings && lookup.findings.length) || !(w.findings && w.findings.length))
+        w.findings = lookup.findings;
+      if (lookup.scores) { w.scores = lookup.scores; w.scoresAt = lookup.lookupAt; }""",
+        "detail refresh saves scores",
+    )
+    text = replace_once(
+        text,
+        """  var checkBtn = $("#btn-check-price");""",
+        """  var scoresBtn = $("#btn-refresh-scores");
+  if (scoresBtn) scoresBtn.addEventListener("click", function(){
+    scoresBtn.disabled = true; scoresBtn.textContent = "Checking scores…";
+    var status = $("#detail-scores-status");
+    if (status) status.textContent = "Checking trusted sources for " +
+      [w.producer, w.name, w.vintage].filter(Boolean).join(" ") + "…";
+    fetchServerScores(w).then(function(scores){
+      if (!byId(id)) return; /* deleted while looking up */
+      if (!scores){
+        scoresBtn.disabled = false; scoresBtn.textContent = "Refresh scores";
+        toast("The scores lookup could not reach the server — try again.");
+        return;
+      }
+      w.scores = scores; w.scoresAt = todayISO();
+      save().then(function(ok){
+        render(); openDetail(id, true);
+        if (!ok){ toast("Scores pulled in, but saving failed — export a backup, then try again."); return; }
+        var n = scores.filter(function(s){ return s.score; }).length;
+        toast(n ? "Found scores from " + n + " of " + scores.length + " trusted sources."
+          : "No published scores found for this one yet.");
+      });
+    });
+  });
+  var checkBtn = $("#btn-check-price");""",
+        "refresh scores button",
+    )
+    # Scores are sanitised wherever findings are (backup import + load).
+    text = replace_all(
+        text,
+        """      w.findings = sanitizeFindings(w.findings);""",
+        """      w.findings = sanitizeFindings(w.findings);
+      w.scores = sanitizeScores(w.scores);""",
+        "sanitize scores on load",
+        2,
     )
 
     # 7. Copy: storage model wording.
