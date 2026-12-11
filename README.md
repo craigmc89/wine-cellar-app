@@ -78,7 +78,27 @@ Postgres Hobby are both free tiers, and the app uses no paid service.
    database in one go. (If the new app already has wines, the import
    replaces them; import first, before adding anything new.)
 
-## Price watch (cron)
+## Scores from trusted sources
+
+Each wine's page has a "Scores from trusted sources" section, filled by
+`POST /api/scores` (`lib/search-server.js` → `lookupWineScores`).
+For every wine it checks six sources — CellarTracker (community
+average), Decanter, Wine Spectator, Wine Enthusiast, James Suckling
+and Wine-Searcher (aggregated critic score) — each on its own /100
+scale, with a link to the source page. A source with no published score
+for that wine shows "No score published" rather than a guess. A score
+is only accepted when the result or page names the exact wine
+(producer + wine name, vintage matched when given) and the number sits
+next to "points" or the source's own score wording, so a price or a
+neighbouring wine's score is never taken. Vivino and other
+login-walled sources are deliberately not queried.
+
+Scores are picked up by the normal auto-pull (scan / add by hand /
+Scan in the shop / Refresh) and saved on the wine (`w.scores`, with
+`w.scoresAt`), so they persist in the database. Each wine's page also
+has a **Refresh scores** button that re-runs just the score lookup.
+The existing findings (ratings + tasting notes with source links)
+still work alongside them.
 
 `vercel.json` registers one cron job: `0 7 * * *` → 
 `/api/cron/price-watch`, every day at 07:00 UTC. It checks up to 6
@@ -107,12 +127,36 @@ is exempt from the password gate for that reason.
 | `GET/PUT /api/state` | Read / replace the whole cellar envelope (auth cookie required). |
 | `POST /api/auth` | Check the password, set the `wc_auth` cookie (30 days). `DELETE` signs out. |
 | `POST /api/search` | Server-side web search (DuckDuckGo via Jina Reader, Brave fallback) — the same search the phone used to run, now from the server so it is not rate-limited per phone. |
+| `POST /api/scores` | Score lookup across trusted sources only — CellarTracker (community), Decanter, Wine Spectator, Wine Enthusiast, James Suckling, Wine-Searcher. One entry per source, `score: null` when nothing is published. Vivino and other login-walled sources are deliberately not queried. |
 | `GET /api/fetch?url=…` | Server text proxy for lookup pages (allowlisted hosts, 5 MB cap). |
 | `GET /api/fetch-blob?url=…` | Server image proxy, returns a base64 data URL (image only, 2.5 KB–12 MB). |
 | `GET /api/cron/price-watch` | Daily wishlist price check (CRON_SECRET Bearer token). |
+| `POST /api/barcode` | Resolve a bottle barcode (EAN-8 / UPC-A / EAN-13) to a wine identity via Open Food Facts, with a web-search fallback. Returns the wine or an honest miss (`not-wine` / `not-found` / `invalid`) — never a guess. |
 
 All routes except `/login`, `/api/auth` and `/api/cron/*` require the
 auth cookie; the middleware redirects to `/login` without one.
+
+## Barcode scanner, price chart, premium polish
+
+- **Scan barcode** (button next to Scan in the shop): reads the
+  barcode on the back of the bottle with the phone camera — the
+  browser's own BarcodeDetector where it exists, otherwise ZXing
+  (loaded lazily from the same CDN as the label reader). A photo of
+  the barcode or typing the digits works instead, and camera denial
+  is handled gracefully. The barcode is resolved by `/api/barcode`
+  and the add form opens prefilled; the usual auto-fill then pulls
+  details, scores, the official image and price. Nothing is saved
+  until Craig taps Save wine.
+- **Price history chart:** each wine's page now shows a line chart of
+  its real recorded prices (from price checks and the daily cron),
+  with the price paid and, for wishlist wines, the target price as
+  dashed lines. With fewer than two recorded prices there is no
+  chart — just an honest note. No points are ever invented.
+- **Premium polish:** the same dark cellar-journal design, refined —
+  consistent spacing, clearer hierarchy (gold rules under section
+  headings, small-caps fact labels), readable type on a phone,
+  subtle depth on cards and sheets, and polished button states.
+  Layout order and every feature are unchanged.
 
 ## Run locally
 
@@ -148,7 +192,12 @@ seed Errazuriz + wishlist wine); server search returns real results
 (Errazuriz official page first); image proxy returns base64 images
 direct and via weserv; cron rejects unauthenticated calls and, with the
 secret, priced a wishlist Catena Malbec 2023 at £17.03 and saved the
-price history. Not verified in a real browser: the in-app photo
+price history. Score lookup verified locally 2026-12-11 via
+`POST /api/scores`: Château Margaux 2015 returned CellarTracker
+97.3/100 (31 community reviews) and Wine-Searcher 98/100 (critic
+score); Errazuriz Reserva Estate Malbec 2024 returned no score from
+any of the six sources, confirmed honest by a general web search
+showing no published critic score for that vintage. Not verified in a real browser: the in-app photo
 capture / OCR flow and the backup import click-through — they use the
 same code paths as the GitHub Pages version, but nobody has tapped
 them in this build yet.
