@@ -78,6 +78,8 @@ FILES = [
     "scripts/patch-design2.py",
     "scripts/snippets/design2.css",
     "scripts/snippets/design2.js",
+    "scripts/patch-tonight-chips.py",
+    "scripts/snippets/tonight-chips.css",
     "scripts/snippets/professional.css",
     "scripts/snippets/professional.js",
     "scripts/snippets/icon.svg",

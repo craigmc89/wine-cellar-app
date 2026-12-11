@@ -509,3 +509,34 @@ fails loudly on a missing or ambiguous anchor.
   price history / recommendations / backup all still working, no
   JS errors. jsdom has no layout engine, so pixel positions were
   not measured — structure and computed styles were checked.
+
+## Tonight picker chips (no cut-off)
+
+- The food chips (#food-chips, 9 chips) and occasion chips
+  (#occasion, 3 chips) in "What should I open tonight?" were
+  single horizontally scrollable rows, so the chips at the right
+  edge were sliced mid-word ("Roast..." / "Something spe...").
+  Fix (snippet `scripts/snippets/tonight-chips.css`, applied by
+  `scripts/patch-tonight-chips.py`): the food chips are now a
+  2-column grid with equal-width chips and the 9th chip
+  (Celebration) spanning the full width of the final row, so
+  there is no orphan; the occasion chips are one row of three
+  equal-width chips (`flex:1`). Nothing is cut off and nothing
+  scrolls; text may wrap to a second line inside a chip instead
+  of being clipped, and rows stretch so every chip stays the
+  same height. The cellar filter chips (#chips) and every other
+  scrollable chip row are untouched — they keep scrolling. No
+  colour, selected-state or behaviour change.
+- Verification (11 Dec 2026): `npm run build` passes; inline JS
+  parses; jsdom render checks (harness in
+  `/tmp/verify/verify-tonight-chips.js`) — seeded cellar
+  (Errazuriz 2024, Catena Malbec 2023 rated 8, Cloudy Bay
+  Sauvignon Blanc 2023 wishlist) at ~390px: food chips computed
+  as a 2-column grid with the 9th chip spanning both columns,
+  occasion chips as one equal-width flex row, no horizontal
+  overflow on either row, tapping a food chip and an occasion
+  chip still selects them, "Pick a bottle" still produces a
+  pick, filter chips still scroll, tab bar and FAB still work,
+  no JS errors. jsdom has no layout engine, so "fully visible"
+  rests on the computed styles (grid / flex, no overflow-x,
+  wrapping text) and structure, not measured pixel positions.
