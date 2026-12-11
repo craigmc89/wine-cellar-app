@@ -49,6 +49,26 @@ is changed — design, features and wording are untouched.
 - User-facing "on this device" wording was updated to the server
   model (data lives in the cellar database, not the phone).
 
+## 5. Scores from trusted sources (server lookup)
+
+- `SCORES_JS` block (inserted with the adapter): `sanitizeScores()`,
+  `fetchServerScores()` (POST `/api/scores`, never throws — a failed
+  lookup leaves existing scores alone), `scoresSectionHTML()` (one row
+  per source, "No score published" when the score is null).
+- `lookupWine()` also fetches the server scores and carries them on
+  the lookup object, so scan / add by hand / Scan in the shop /
+  Refresh all pick them up; `lookupSummary()` counts them.
+- `formState` carries `scores` / `scoresAt` through add / edit /
+  shop presets, and the form save writes them onto the wine.
+  `attachLookupToSavedWine()` attaches them when a lookup finishes
+  after saving. Changing the wine's identity clears them, as it does
+  facts and findings.
+- The wine detail page shows a "Scores from trusted sources" section
+  with a **Refresh scores** button (re-runs just the score lookup and
+  saves), and the detail Refresh also updates `w.scores`.
+- `sanitizeScores()` runs wherever findings are sanitised (backup
+  import + load), so a bad backup cannot smuggle in a bogus score.
+
 ## Verification of the patched page
 
 - Inline JS parses (`new Function` check) and every adapter function
@@ -57,4 +77,21 @@ is changed — design, features and wording are untouched.
   scan / shop / wine-list buttons, wine grid, "What should I open
   tonight?", recommendations, timeline, cellar value, price watch,
   backup, Tesseract OCR, grape list, bottle-image hosts.
-- Served page is 415,288 bytes (original 410,299 + adapter).
+- Served page is 421,002 bytes (original 410,299 + adapter + scores
+  section).
+
+## Post-patch additions (not in this script — do not lose them)
+
+`public/index.html` now also carries additions made after the
+server patch, which live only in that file:
+
+- **Scores** (scores agent): `/api/scores` lookup and the "Scores
+  from trusted sources" section on each wine's page.
+- **Barcode scanner, price history chart, premium polish:**
+  applied by `scripts/patch-premium.py` (snippets in
+  `scripts/snippets/`, new route `app/api/barcode/route.ts`).
+  Re-running `patch-frontend.py` would drop all of these. If the
+  page ever needs regenerating from the GitHub Pages source, run
+  `patch-frontend.py` first, then re-run `patch-premium.py` (it is
+  idempotent and refuses to apply twice), and re-apply the scores
+  changes from the scores agent's own notes.
