@@ -92,6 +92,79 @@ server patch, which live only in that file:
   `scripts/snippets/`, new route `app/api/barcode/route.ts`).
   Re-running `patch-frontend.py` would drop all of these. If the
   page ever needs regenerating from the GitHub Pages source, run
-  `patch-frontend.py` first, then re-run `patch-premium.py` (it is
-  idempotent and refuses to apply twice), and re-apply the scores
-  changes from the scores agent's own notes.
+  `patch-frontend.py` first, then re-run `patch-premium.py` and
+  `patch-notebook.py` in that order (both are idempotent and refuse
+  to apply twice), and re-apply the scores changes from the scores
+  agent's own notes.
+
+## Warm tasting-notebook restyle (`scripts/patch-notebook.py`)
+
+Restyles the served page as a warm tasting notebook — linen
+background, burgundy primary, serif bottle names — without removing
+or changing any feature. Applied by `scripts/patch-notebook.py`
+(snippets `scripts/snippets/notebook.css` and
+`scripts/snippets/notebook.js`); idempotent, fails loudly on a
+missing or ambiguous anchor, and verified by re-applying it to the
+pre-restyle page and diffing byte-for-byte.
+
+- **Look:** `:root` redefined to the notebook palette (#F7F4EE
+  background, #FFFDF9 cards, #EFEAE0 fills, #E2DBD0 borders,
+  #1F1B18 text, #665E57 secondary, #6E2133 burgundy primary,
+  #F2E4E7 selected chips, #2F5D46 in-cellar, #756E68 finished).
+  Gold variables are mapped to burgundy, so the gold stats, gold
+  buttons and gold accents become burgundy without touching their
+  markup. No dark mode, no gold gradients, no heavy shadows. The
+  notebook CSS sits last in the `<style>` block so it wins ties.
+  Fraunces (serif) + Inter (sans) load from Google Fonts with
+  serif/sans fallbacks; meta `color-scheme` / `theme-color` /
+  status-bar-style switched to light. The login page
+  (`app/login/page.tsx`) was restyled to match by hand (linen,
+  white card, burgundy button, serif title).
+- **Rows:** one full-width row per wine — thumbnail (own photo,
+  official image, or a serif monogram of producer + name initials
+  where the bottle illustration used to be), vintage + wine name in
+  the serif heading, producer · region, and a right-aligned rating
+  column with a tiny style dot (red / white / rosé / orange /
+  sparkling). The rating is the average of drink ratings, falling
+  back to the wine's own rating. Status ("2 in cellar" / "Wishlist"
+  / "Finished") sits under the rating. Badges for grapes, price and
+  pulled scores no longer show on the row — all of that data is
+  still on the wine's own page.
+- **Quick-log form:** name, producer, vintage, then the new tasting
+  group (1–10 rating picker, flavour chips, acidity / tannin /
+  body steppers), then the short note — all up front. Grape,
+  region, country, style, bottle count, price paid, current price,
+  target price and where-bought move behind a "More details"
+  disclosure; the original field lines are reused verbatim, so
+  submit/save behaviour is unchanged.
+- **Tasting inputs (new optional fields):** 24 tappable flavour
+  chips (max 8 per entry) and three 1–5 steppers (acidity, tannin,
+  body), on the add/edit form (wine-level first taste) and the
+  log-a-drink form (per tasting). Saved flat on the wine
+  (`w.rating` 1–10, `w.flavours`, `w.acidity`/`w.tannin`/`w.body`)
+  and on each drink entry (`d.flavours`, `d.acidity`/`d.tannin`/
+  `d.body`). `sanitizeWineTasting()` / `sanitizeDrinks()` run in
+  both load/import loops, so old entries without them load fine.
+  Tasting lines render on the detail page, in the Tastings list
+  and in the timeline; nothing renders when nothing was recorded.
+- **Empty state:** "Log the bottle on your table" with one
+  "Add a wine" button (shown for the All wines / In the cellar
+  filters when there is no search query).
+- **Verification (11 Dec 2026):** `npm run build` passes cleanly;
+  inline JS parses (`node --check`); jsdom render checks against
+  the served page — seeded cellar (39/39) and empty cellar (28/28)
+  — confirm the linen palette, serif bottle names, four-thing rows,
+  pill chips, More details, flavour chips + steppers (chip toggle
+  and stepper increment exercised), the empty state and its button
+  opening the form, burgundy primary, and every feature marker
+  (scan, shop scanner, barcode, wine-list scanner, open tonight,
+  cellar value, price watch, recommendations, timeline, search-as-
+  you-type, scores, price chart, backup). A full round-trip in
+  jsdom (add a wine with rating 8 / Cherry / acidity 3, then log a
+  drink with rating 9 / Plum / body 2) saves the tasting fields on
+  both entries and decrements the bottle count. One bug found and
+  fixed during verification: the empty-state button was hidden by
+  default because the default filter is "all", not "cellar".
+- **Not verified:** the look on a real iPhone (Safari rendering,
+  Google Fonts loading, camera/barcode flows) and the live Vercel
+  deploy beyond the GitHub push — Vercel auto-deploys from the repo.
