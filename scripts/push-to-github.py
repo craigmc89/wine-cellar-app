@@ -72,6 +72,8 @@ FILES = [
     "scripts/snippets/labelscan.js",
     "scripts/patch-professional.py",
     "scripts/patch-chips.py",
+    "scripts/patch-rec-price.py",
+    "scripts/snippets/rec-price-deadline.js",
     "scripts/snippets/chips.css",
     "scripts/snippets/professional.css",
     "scripts/snippets/professional.js",

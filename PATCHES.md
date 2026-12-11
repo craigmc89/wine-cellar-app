@@ -389,6 +389,42 @@ exactly as before, with no tab bar.
   field, not `at`). Not verified on a real iPhone: tab-bar/FAB
   placement with the keyboard, the splash, or the home-screen icon.
 
+## Recommendation price deadline (`scripts/patch-rec-price.py`)
+
+- The "Bottles you may like" cards sat on "Finding best price…" for
+  minutes in the live test on 11 Dec 2026. Root cause: the price queue
+  ran picks strictly one at a time and each `searchWeb` call had no
+  overall deadline — only 25s per fetch attempt, with the retry chain
+  (server proxy, direct fetch, Brave, each retried once) able to spend
+  over three minutes on one pick, so six picks could take ~20 minutes;
+  and prices could not start until the whole bottle-image queue had
+  drained first. A healthy search measures about 5–11s, so the queue
+  was slow, not broken — but with nothing bounding it, it looked stuck.
+- Fix (snippet `scripts/snippets/rec-price-deadline.js`): a hard 15s
+  deadline per pick — a pick that has not answered is abandoned, the
+  card falls back honestly ("Check price") and the queue moves on; a
+  late answer is dropped. A failed search now records the attempt
+  (`priceTriedAt`), as the no-price branch already did. The price
+  queue runs alongside the image queue (at most two searches in
+  flight, never the six-way burst that tripped the proxy rate limit),
+  so prices no longer wait for every image to drain.
+- Verification (11 Dec 2026): `npm run build` passes; inline JS parses;
+  jsdom harness (`/tmp/verify/verify-rec-price.js`, stubbed fetch,
+  seeded cellar Errazuriz 2024 / Catena Malbec 2023 rated 8 / Cloudy
+  Bay 2023 wishlist): hang mode 17/17 — first card falls back at the
+  15s deadline, all six settled honestly by ~95s, no card stuck;
+  ok mode 15/15 — all six cards show "Best price £17.03" within
+  seconds; fail mode 16/16 — all six fall back to "Check price" in
+  ~36s; tab bar, FAB, scores, barcode, price history and backup
+  markers all present, no page errors. Live server search timed
+  separately: 5–11s per query with prices extracting. Caveats: jsdom
+  has no layout engine and the harness stubs fetch, so the live
+  phone path (Vercel proxy hop, Jina rate limits) was not measured
+  end to end; the image queue still has no deadline of its own, so
+  the status line can keep saying "Pulling in bottle images…" while
+  images are outstanding — that is pre-existing behaviour, out of
+  scope here, and honest.
+
 ## Filter chip rows (single scrollable row)
 
 - The cellar filter chips, the food chips and the occasion chips are

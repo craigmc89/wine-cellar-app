@@ -36,7 +36,9 @@ restaurant wine-list scanner with mark-up verdicts, serving notes
 (temperature / decanting), "What should I open tonight?" picker,
 cellar value with web price updates, wishlist price watch, "Bottles
 you may like" recommendations from a taste profile built on Craig's
-ratings, tasting history timeline, search & filters, export / import
+ratings (each pick's best UK price is fetched with a hard 15s deadline
+per pick, so a slow search falls back honestly instead of spinning),
+tasting history timeline, search & filters, export / import
 backup. Page order: stats, scan/add, search & filters, bottles, then
 the feature sections, Backup at the bottom. The seed bottle is the
 Errazuriz Reserva Estate Malbec 2024.
