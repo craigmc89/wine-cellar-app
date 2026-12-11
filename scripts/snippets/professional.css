@@ -1,0 +1,131 @@
+  /* ---------- professional redesign ----------
+     Bottom tab bar + floating scan button over the same notebook
+     design. One type scale, one spacing scale, consistent bottle
+     cards (rating as a pill badge, top-right), skeleton shimmer
+     while prices and scores are being checked, and a burgundy
+     launch splash. No feature, field or behaviour changes. */
+  :root{
+    --fs-title:1.5rem;      /* screen titles */
+    --fs-section:1.25rem;   /* feature section titles */
+    --fs-card-name:1.18rem; /* bottle names on cards */
+    --fs-body:1rem;
+    --fs-caption:.85rem;
+    --fs-micro:.76rem;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    --tabbar-h:58px;
+  }
+
+  /* Type scale — one size per role, tabular numerals for numbers */
+  .tab-title{font-family:var(--serif);font-size:var(--fs-title);font-weight:600;line-height:1.2;margin:4px 0 var(--sp-2)}
+  .tab-lede{color:var(--dim);margin:0 0 var(--sp-4);max-width:62ch}
+  .feature h2,.panel h2{font-size:var(--fs-section)}
+  .card h3{font-size:var(--fs-card-name)}
+  .value-big,.value-lines b,.watch-row b,.best-price,.price-pending,
+  .finding .score,.facts dd,.chart-legend,.qty-ctl output,
+  .price-history,.wl-prices b{font-variant-numeric:tabular-nums}
+
+  /* Tab panels — only when the tab JS is live, so a JS failure
+     leaves the whole page visible exactly as before. */
+  body.pro-tabs .tab-panel{display:none}
+  body.pro-tabs .tab-panel.active{display:block}
+  body.pro-tabs .wrap{padding-bottom:168px}
+  .tab-panel .feature + .feature,
+  .tab-panel .panel{margin-top:var(--sp-3)}
+  .tab-panel > .feature:first-child,
+  .tab-panel > .panel:first-child{margin-top:0}
+  .tab-panel .feature .row{gap:var(--sp-2)}
+
+  /* Bottom tab bar */
+  .tabbar,.fab{display:none}
+  body.pro-tabs .tabbar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--border);
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 16px rgba(31,27,24,.06);
+  }
+  body.pro-tabs .tabbar .tabbar-btn{
+    flex:1;min-width:0;min-height:var(--tabbar-h);background:none;border:0;
+    color:var(--faint);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;padding:8px 0 7px;cursor:pointer;
+    font-family:var(--sans);font-size:.68rem;font-weight:600;letter-spacing:.02em;
+  }
+  .tabbar-btn svg{width:23px;height:23px}
+  .tabbar-btn[aria-pressed="true"]{color:var(--accent)}
+  .tabbar-btn:active{background:var(--surface-3)}
+  body.pro-tabs.pro-kb .tabbar,body.pro-tabs.pro-kb .fab{display:none}
+
+  /* Floating scan button — one big burgundy circle, above the bar */
+  body.pro-tabs .fab{
+    display:flex;position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+    z-index:40;width:60px;height:60px;border-radius:50%;
+    background:var(--accent);color:var(--on-accent);
+    border:3px solid var(--bg);box-shadow:0 6px 20px rgba(110,33,51,.35);
+    align-items:center;justify-content:center;cursor:pointer;
+  }
+  .fab svg{width:26px;height:26px}
+  .fab:active{background:#5A1A29}
+
+  /* Scan options sheet */
+  #ov-scan{z-index:70}
+  .scan-options{display:flex;flex-direction:column;gap:var(--sp-2)}
+  .scan-opt{
+    display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:13px 14px;font-size:var(--fs-body);font-weight:600;color:var(--text);
+    cursor:pointer;min-height:56px;
+  }
+  .scan-opt svg{flex:none;color:var(--accent)}
+  .scan-opt small{display:block;font-weight:400;color:var(--dim);font-size:var(--fs-caption)}
+  .scan-opt:active{background:var(--surface-3)}
+
+  /* Bottle cards — rating as a small pill badge, top-right */
+  .card .row-rating{align-items:flex-end}
+  .rating-badge{
+    display:inline-flex;align-items:baseline;gap:1px;
+    background:#F2E4E7;border:1px solid #E8D3D8;border-radius:999px;padding:2px 9px;
+  }
+  .rating-badge .rating-num{font-size:1.05rem}
+  .rating-badge .rating-of{font-size:.72rem}
+  .rating-badge.rating-none{background:transparent;border-color:var(--border);color:var(--faint)}
+  .rec-card .best-price{font-variant-numeric:tabular-nums}
+
+  /* Scores — one consistent row: source left, score right */
+  .finding .score{font-weight:700}
+  .finding .source{font-weight:600}
+
+  /* Toast sits above the tab bar + FAB, not behind them */
+  body.pro-tabs .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+
+  /* Loading skeletons — shimmer bars, never blank space */
+  @keyframes proShimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+  .pro-skel{
+    background:linear-gradient(90deg,#EFEAE0 25%,#E2DBD0 50%,#EFEAE0 75%);
+    background-size:400px 100%;animation:proShimmer 1.4s infinite linear;
+  }
+  .rec-card .price-pending{
+    color:transparent;border-color:transparent;min-width:140px;
+    background:linear-gradient(90deg,#EFEAE0 25%,#E2DBD0 50%,#EFEAE0 75%);
+    background-size:400px 100%;animation:proShimmer 1.4s infinite linear;
+  }
+  #ov-detail.pro-checking .scores .finding .score{
+    color:transparent;min-width:48px;min-height:1em;display:inline-block;border-radius:4px;
+    background:linear-gradient(90deg,#EFEAE0 25%,#E2DBD0 50%,#EFEAE0 75%);
+    background-size:200px 100%;animation:proShimmer 1.2s infinite linear;
+  }
+
+  /* Launch splash — burgundy, fades on its own; JS removes it too */
+  .splash{
+    position:fixed;inset:0;z-index:90;background:var(--accent);color:var(--on-accent);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    pointer-events:none;animation:splashOut .45s ease .75s forwards;
+  }
+  @keyframes splashOut{to{opacity:0;visibility:hidden}}
+  .splash svg{width:64px;height:64px}
+  .splash-name{font-family:var(--serif);font-size:1.6rem;font-weight:600;letter-spacing:.02em}
+
+  @media (prefers-reduced-motion: reduce){
+    .splash{animation:none;opacity:0;visibility:hidden}
+    .pro-skel,.rec-card .price-pending,
+    #ov-detail.pro-checking .scores .finding .score{animation:none}
+  }

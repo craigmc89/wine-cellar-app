@@ -202,6 +202,15 @@ auth cookie; the middleware redirects to `/login` without one.
   was removed — everything that used to show on a card is still on
   the wine's own page. Applied by `scripts/patch-notebook.py`
   (snippets in `scripts/snippets/`); see `PATCHES.md`.
+- **Professional redesign (tabs + floating scan):** the same notebook
+  look, now with a bottom tab bar — Cellar, Scan, Tonight, Wishlist,
+  More — instead of one long scrolling page, a floating burgundy scan
+  button, consistent bottle cards with the rating as a pill badge,
+  one type/spacing scale, loading skeletons while prices and scores
+  are checked, a burgundy launch splash, and a proper app icon
+  (favicon, apple-touch-icon, 192/512 PNGs) for the home screen.
+  Nothing was removed: every section lives under one of the tabs.
+  Applied by `scripts/patch-professional.py`; see `PATCHES.md`.
 
 ## Run locally
 

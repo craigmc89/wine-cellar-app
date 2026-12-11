@@ -46,6 +46,8 @@ function LoginForm() {
         padding: 20,
       }}
     >
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <form
         onSubmit={submit}
         style={{
@@ -58,7 +60,7 @@ function LoginForm() {
           boxSizing: "border-box",
         }}
       >
-        <div style={{ fontSize: 40, textAlign: "center" }}>🍷</div>
+        <img src="/apple-touch-icon.png" alt="" width={72} height={72} style={{ display: "block", margin: "0 auto", borderRadius: 16 }} />
         <h1 style={{ textAlign: "center", margin: "8px 0 4px", fontSize: 26, fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif" }}>
           Wine Cellar
         </h1>

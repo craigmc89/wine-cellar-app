@@ -70,6 +70,14 @@ FILES = [
     "scripts/snippets/drinkers.css",
     "scripts/snippets/drinkers.js",
     "scripts/snippets/labelscan.js",
+    "scripts/patch-professional.py",
+    "scripts/snippets/professional.css",
+    "scripts/snippets/professional.js",
+    "scripts/snippets/icon.svg",
+    "public/favicon.svg",
+    "public/apple-touch-icon.png",
+    "public/icon-192.png",
+    "public/icon-512.png",
 ]
 
 

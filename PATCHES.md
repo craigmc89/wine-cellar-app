@@ -324,3 +324,67 @@ from the pre-patch backup.
   marker still present. Not verified in a real browser: scanning
   the Prima Luna bottle on Craig's iPhone and watching the form
   fill in correctly.
+
+## Professional redesign (`scripts/patch-professional.py`)
+
+Bottom tab bar + floating scan button over the same warm notebook
+design, so the phone app reads like a bought app instead of one long
+scrolling page. Applied by `scripts/patch-professional.py`
+(snippets `scripts/snippets/professional.css`,
+`professional.js`, `icon.svg`); idempotent, fails loudly on a
+missing or ambiguous anchor, and the tab-bar/FAB only appear when
+the tab JS is live — if the script ever fails, the whole page shows
+exactly as before, with no tab bar.
+
+- **Tabs:** Cellar (stats + search + filters + bottle list), Scan
+  (scan a bottle / barcode / in the shop / wine list / add by hand),
+  Tonight ("What should I open tonight?" + "Bottles you may like"),
+  Wishlist (wishlist + price watch), More (tasting history, cellar
+  value, backup). The existing sections are only re-parented into
+  `<div class="tab-panel">` wrappers — no section, field, filter or
+  behaviour was removed. The wishlist grid is one node: while the
+  Wishlist tab is active it is moved into that tab's slot and the
+  filter is forced to "wishlist", then it moves home and the previous
+  filter is restored.
+- **Floating scan button:** one big burgundy circle, fixed
+  bottom-centre above the tab bar, opening a scan-options sheet.
+  Each option just taps the existing button, so every scan flow is
+  unchanged. The bar and button hide while the search keyboard is
+  open, so the bar never rides up over the keyboard on iPhone.
+- **Bottle cards:** the same row everywhere (list and wishlist) —
+  3:4 photo or serif monogram, vintage + name in Fraunces,
+  producer · region underneath, your rating as a small pill badge
+  top-right, tiny style dot and status underneath. Only the rating
+  markup changed (badge span); the row is still built the same way.
+- **Type + spacing:** one size each for screen titles, section
+  titles, card names, body and captions; tabular numerals for
+  vintages, ratings and prices; the 4/8/12/16/24/32px spacing scale
+  throughout.
+- **Polish:** loading skeletons (shimmer bars, never blank space)
+  on recommendation prices while they are being checked, and on the
+  score values while Refresh scores is running (a MutationObserver
+  watches the button's disabled state); the toast now sits above the
+  tab bar + FAB; a burgundy launch splash (glass mark + "Wine
+  Cellar") fades on its own and is also removed by JS, so it can
+  never stick.
+- **App icon + launch screen:** burgundy rounded square with a cream
+  wine glass (burgundy wine fill), drawn with Pillow by the patch
+  script — `public/favicon.svg`, `public/apple-touch-icon.png`
+  (180×180), `public/icon-192.png`, `public/icon-512.png` — linked
+  from the page head with relative paths. The login page
+  (`app/login/page.tsx`) uses the same icon instead of the 🍷 emoji.
+- **Verification (11 Dec 2026):** `npm run build` passes; inline JS
+  parses (`node --check`); jsdom render checks (harness in
+  `/tmp/verify/verify-professional.js`) — seeded cellar (Errazuriz
+  2024, Catena Malbec 2023 ×2 rated 8 with a drink logged at 9,
+  Cloudy Bay Sauvignon Blanc 2023 wishlist) 82/82 checks: all five
+  tabs reachable, FAB opens the scan sheet and Add by hand opens the
+  form, grid moves to the Wishlist tab and back with the filter
+  restored, rating badges render, scores show (CellarTracker 91) with
+  the checking shimmer, price chart renders, recommendation price
+  skeletons show, timeline/value/backup all present; empty cellar
+  shows "Log the bottle on your table" with a working Add a wine
+  button; every feature marker still present. One harness bug found
+  and fixed during testing (price-history entries need a `date`
+  field, not `at`). Not verified on a real iPhone: tab-bar/FAB
+  placement with the keyboard, the splash, or the home-screen icon.
