@@ -388,3 +388,24 @@ exactly as before, with no tab bar.
   and fixed during testing (price-history entries need a `date`
   field, not `at`). Not verified on a real iPhone: tab-bar/FAB
   placement with the keyboard, the splash, or the home-screen icon.
+
+## Filter chip rows (single scrollable row)
+
+- The cellar filter chips, the food chips and the occasion chips are
+  single horizontally scrollable rows (`flex-wrap:nowrap`,
+  `overflow-x:auto`, chips `flex:none` + `white-space:nowrap`,
+  min-height 44px), so no chip is orphaned on a second row and every
+  chip in a row is the same height. The flavour chips on the add /
+  log-a-drink forms are a multi-select cloud and keep wrapping.
+- No edge fade: a static fade would dim the last chip even when the
+  row is scrolled all the way right; the chip cut off at the right
+  edge is the scroll hint. No colour or selected-state change.
+- Verification (11 Dec 2026): `npm run build` passes; inline JS
+  parses; jsdom render checks (harness in
+  `/tmp/verify/verify-chips.js`) — seeded cellar (Errazuriz 2024,
+  Catena Malbec 2023 rated 8, Cloudy Bay Sauvignon Blanc 2023
+  wishlist): chip rows computed as single non-wrapping scrollable
+  rows, tapping each filter chip filters the list, flavour chips
+  still wrap, tab bar and FAB still work, no JS errors. jsdom has
+  no layout engine, so "one row" rests on the computed styles
+  (nowrap + no-shrink + no-wrap text), not measured positions.

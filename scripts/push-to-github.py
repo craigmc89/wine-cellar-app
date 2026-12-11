@@ -71,6 +71,8 @@ FILES = [
     "scripts/snippets/drinkers.js",
     "scripts/snippets/labelscan.js",
     "scripts/patch-professional.py",
+    "scripts/patch-chips.py",
+    "scripts/snippets/chips.css",
     "scripts/snippets/professional.css",
     "scripts/snippets/professional.js",
     "scripts/snippets/icon.svg",
