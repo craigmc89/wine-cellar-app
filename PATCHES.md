@@ -168,6 +168,24 @@ pre-restyle page and diffing byte-for-byte.
   Google Fonts loading, camera/barcode flows) and the live Vercel
   deploy beyond the GitHub push — Vercel auto-deploys from the repo.
 
+## Deployments: ONE commit per push (Vercel daily limit)
+
+`scripts/push-to-github.py` pushes with the Git Data API: it uploads
+only changed files as blobs, builds one tree and one commit, and moves
+`main` once — so one push costs exactly **one** Vercel deployment. A
+push with no changes makes no commit and triggers nothing.
+
+This matters because the old script made one Contents-API PUT per file
+— one commit (and one Vercel deployment) per file, ~30 deployments
+per push. On 11 Dec 2026 the repo collected 171 commits in one day
+and Vercel Hobby's 100-deployments-a-day limit was hit mid-push
+("Deployment rate limited — retry in 24 hours"). Every deployment in
+the "What drinkers say" push failed, so the live site stayed on the
+14:48 build (notebook restyle, no drinker reviews) even though the
+code was on GitHub — the section itself was never the problem. The
+fix was a single-commit push once the limit allowed a deployment
+through. Never go back to one-commit-per-file pushes.
+
 ## "What drinkers say" (`scripts/patch-drinkers.py`)
 
 Community & customer reviews, shown on a wine's page only when
@@ -223,6 +241,10 @@ idempotent, fails loudly on a missing or ambiguous anchor.
   extractor now requires sensory language for CellarTracker notes
   and rejects NV titles, and the genuine note for Catena Malbec
   2023 ("Stags wrote: 91 Points … Integrated fruit, coffee,
-  peppery, perfectly balanced…") survives. Not verified in a real
+  peppery, perfectly balanced…") survives. Verified locally 11 Dec
+  2026 in jsdom against the dev server: opening the Errazuriz and
+  tapping Refresh scores (real /api/scores + /api/drinkers lookups)
+  shows "What drinkers say" with the honest "No drinker reviews
+  found yet" and six "No score published". Not verified in a real
   browser: tapping Refresh scores on a phone and watching the
   section appear.
