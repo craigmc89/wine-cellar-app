@@ -366,6 +366,72 @@
   .wl-row .who span{color:var(--dim);font-size:.9rem;display:block}
   .wl-row .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
+  /* ---------- premium polish (Vercel app) ----------
+     Same dark cellar-journal design, refined: consistent spacing,
+     clearer hierarchy, gold used sparingly as the accent, readable
+     type on a phone, and a little depth on cards and sheets. Layout
+     order and every feature are unchanged. */
+  :root{ --shadow:0 10px 28px rgba(0,0,0,.35); --gold-soft:rgba(201,162,75,.16); }
+  body{line-height:1.5}
+  .wrap{padding-top:20px}
+  .stat{box-shadow:0 1px 0 rgba(0,0,0,.2)}
+  .stat .n{letter-spacing:.01em}
+  .stat .l{font-size:.9rem;letter-spacing:.02em}
+  .btn{box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease,background .12s ease,filter .12s ease}
+  @media(hover:hover){
+    .btn:hover{border-color:#6b4552}
+    .btn.primary:hover{filter:brightness(1.08)}
+    .btn.gold:hover{background:var(--gold-soft)}
+  }
+  .btn.primary{background:linear-gradient(180deg,#b93456,#8f2742 55%,#7e2239);box-shadow:0 4px 16px rgba(155,44,71,.35)}
+  .chip[aria-pressed="true"]{box-shadow:0 2px 10px rgba(155,44,71,.35)}
+  .search input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--gold-soft)}
+  label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--gold-soft)}
+  .card{box-shadow:0 2px 12px rgba(0,0,0,.22)}
+  @media(hover:hover){ .card:hover{border-color:#6b4552;transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.35)} }
+  .feature,.panel{box-shadow:0 2px 14px rgba(0,0,0,.22)}
+  .sheet{box-shadow:var(--shadow)}
+  .sheet h3.sec{padding-bottom:8px;border-bottom:1px solid var(--border);position:relative}
+  .sheet h3.sec::after{content:"";position:absolute;left:0;bottom:-1px;width:46px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:2px}
+  .feature h2{letter-spacing:.01em}
+  .facts dt{text-transform:uppercase;letter-spacing:.05em;font-size:.82rem;padding-top:2px}
+  .empty{background:var(--surface);padding:38px 20px}
+  .empty h3{font-size:1.45rem}
+  .badge{letter-spacing:.01em}
+  .tl-card{box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  @media(hover:hover){ .tl-card:hover{transform:translateY(-1px)} }
+  .rec-card{box-shadow:0 2px 12px rgba(0,0,0,.22)}
+  .toast{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .wl-pick,.tonight-card{box-shadow:0 2px 12px rgba(0,0,0,.22)}
+
+  /* ---------- barcode scanner ---------- */
+  .barcode-view{position:relative;border-radius:14px;overflow:hidden;background:#0a0507;border:1px solid var(--border);aspect-ratio:4/3;margin:0 0 12px}
+  .barcode-view video{width:100%;height:100%;object-fit:cover;display:block;background:#0a0507}
+  .barcode-view.off video{display:none}
+  .barcode-frame{position:absolute;inset:18% 10%;border:2px solid rgba(227,192,120,.9);border-radius:12px;pointer-events:none;box-shadow:0 0 0 4000px rgba(0,0,0,.35)}
+  .barcode-frame::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--gold-bright);opacity:.9}
+  .barcode-view.off .barcode-frame{display:none}
+  .barcode-hint{color:var(--dim);font-size:.92rem;margin:0 0 12px}
+
+  /* ---------- price history chart ---------- */
+  .price-chart{margin:12px 0 4px}
+  .price-chart svg{width:100%;height:auto;display:block}
+  .price-chart .axis{font-size:9px;fill:var(--faint)}
+  .price-chart .grid-line{stroke:var(--border);stroke-width:1}
+  .price-chart .line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .price-chart .area{fill:rgba(201,162,75,.10);stroke:none}
+  .price-chart .dot{fill:var(--gold-bright);stroke:var(--bg);stroke-width:1.5}
+  .price-chart .dot-last{fill:var(--gold-bright);stroke:var(--gold-bright);stroke-width:2}
+  .price-chart .ref{stroke-dasharray:4 4;stroke-width:1.2}
+  .price-chart .ref-paid{stroke:#b3a08e}
+  .price-chart .ref-target{stroke:var(--accent-bright)}
+  .price-chart .ref-label{font-size:9px;font-weight:700}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--dim);font-size:.86rem;margin:6px 0 0}
+  .chart-legend .sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:5px}
+  .chart-legend .sw.paid{border-top:2px dashed #b3a08e}
+  .chart-legend .sw.target{border-top:2px dashed var(--accent-bright)}
+
   .toast{
     position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,16px);background:#f0e6d6;color:#2a161c;font-weight:650;
@@ -401,6 +467,10 @@
     <button class="btn gold" id="btn-winelist" type="button">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
       Scan a wine list
+    </button>
+    <button class="btn gold" id="btn-barcode" type="button">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M14.5 6v12M18 6v12M20.5 6v12"/></svg>
+      Scan barcode
     </button>
     <p class="shop-note">Check a wine before you buy, or photograph a restaurant wine list for the best picks for your taste and what they're worth. Details, scores, reviews, serving notes and the official bottle image are pulled in automatically, with nothing added unless you choose to.</p>
   </section>
@@ -673,6 +743,38 @@
 
 <!-- Naming JPEG/PNG/WebP (rather than image/*) makes iPhone convert HEIC
      camera-roll photos to JPEG when they're picked, so they always display. -->
+<!-- Barcode scanner -->
+<div class="overlay" id="ov-barcode" role="dialog" aria-modal="true" aria-labelledby="barcode-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="barcode-title">Scan barcode</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="barcode-view off" id="barcode-view">
+      <video id="barcode-video" playsinline muted></video>
+      <div class="barcode-frame" aria-hidden="true"></div>
+    </div>
+    <p class="barcode-hint">Point the camera at the barcode on the back of the bottle. It reads the number, looks the wine up, and fills in the details for you to check before saving — nothing is added until you tap Save wine.</p>
+    <p class="lookup-status" id="barcode-status" role="status"></p>
+    <div class="source-options">
+      <button class="btn" type="button" id="btn-barcode-photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5.5-5.5 3 3L17 13l2 2"/></svg>
+        <span>Choose a photo of the barcode<small>Pick a photo you took earlier</small></span>
+      </button>
+      <button class="btn" type="button" id="btn-barcode-manual">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Type the barcode number<small>Enter the digits under the barcode</small></span>
+      </button>
+      <button class="btn" type="button" data-close>Cancel</button>
+    </div>
+    <div id="barcode-manual-wrap" hidden>
+      <label class="f" style="display:block;margin-top:14px">Barcode number
+        <input id="barcode-manual" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 9322214011360" style="display:block;width:100%;margin-top:5px;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:1rem;min-height:48px" />
+      </label>
+      <div class="row"><button class="btn primary" type="button" id="btn-barcode-lookup">Look it up</button></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-barcode" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+
 <input type="file" id="file-camera" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden />
 <input type="file" id="file-library" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 <input type="file" id="file-import" accept="application/json,.json" hidden />
@@ -773,6 +875,60 @@ function serverFetchBlob(url, timeoutMs){
     if (!j || !j.ok || !j.dataUrl) throw new Error(j && j.error ? j.error : "proxy failed");
     return fetch(j.dataUrl).then(function(r){ return r.blob(); });
   });
+}
+
+/* ---------- scores from trusted sources (server lookup) ----------
+   One score per trusted source — CellarTracker community, Decanter,
+   Wine Spectator, Wine Enthusiast, James Suckling, Wine-Searcher —
+   fetched by the server, so the phone never has to scrape. A source
+   with no published score for the wine comes back with score null and
+   is shown as "No score published", never a guess. Scores live on the
+   wine (w.scores) and are saved with the cellar. */
+var SCORE_SOURCE_ORDER = ["CellarTracker","Decanter","Wine Spectator","Wine Enthusiast","James Suckling","Wine-Searcher"];
+function sanitizeScores(scores){
+  if (!Array.isArray(scores)) return [];
+  return scores.filter(function(s){
+    return s && typeof s.source === "string" && SCORE_SOURCE_ORDER.indexOf(s.source) !== -1;
+  }).slice(0, 8).map(function(s){
+    return { source: s.source, score: s.score == null ? null : String(s.score).slice(0, 8),
+      scale: s.scale == null ? "/100" : String(s.scale).slice(0, 8),
+      sourceUrl: safeUrl(s.sourceUrl),
+      text: s.text == null ? null : String(s.text).slice(0, 120),
+      checkedAt: typeof s.checkedAt === "string" ? s.checkedAt.slice(0, 10) : null };
+  });
+}
+function fetchServerScores(identity){
+  /* Never throws: a failed lookup means "no scores this time", not a
+     broken save. The existing findings lookup still runs either way. */
+  return fetch("/api/scores", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: identity.name || "", producer: identity.producer || "",
+      vintage: identity.vintage || "", grapes: identity.grapes || "",
+      region: identity.region || "", country: identity.country || "" })
+  }).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(j){
+    if (!j || !Array.isArray(j.scores)) return null;
+    return sanitizeScores(j.scores);
+  }).catch(function(){ return null; });
+}
+function scoresSectionHTML(scores){
+  var list = sanitizeScores(scores);
+  if (!list.length) return '<p class="muted" style="margin:0">No scores pulled in yet — tap Refresh scores below.</p>';
+  return '<div class="scores">' + list.map(function(s){
+    var url = safeUrl(s.sourceUrl);
+    return '<div class="finding"><div class="top"><span class="source">' + esc(s.source)
+      + (s.source === "CellarTracker" ? " community" : "") + "</span>"
+      + (s.score
+          ? '<span class="score">' + esc(s.score) + esc(s.scale || "/100") + "</span>"
+          : '<span class="muted">No score published</span>')
+      + "</div>"
+      + (s.text ? "<p>" + esc(s.text) + "</p>" : "")
+      + (url ? '<a class="source-link" target="_blank" rel="noopener" href="' + esc(url) + '">Read at '
+          + esc(sourceName(url)) + " ↗</a>" : "")
+      + "</div>";
+  }).join("") + "</div>";
 }
 
 var $ = function(s, r){ return (r||document).querySelector(s); };
@@ -1234,6 +1390,238 @@ $("#src-library").addEventListener("click", function(){
   closeOv("ov-photo-source"); if (chooserCb) pickPhoto("library", chooserCb, chooserOpts);
   chooserCb = null; chooserOpts = null;
 });
+
+/* ---------- premium: barcode scanner ----------
+   Reads a bottle barcode (EAN-8 / UPC-A / EAN-13) and looks the wine
+   up on the server (/api/barcode), then opens the normal add form
+   prefilled and runs the usual auto-fill for details, scores, the
+   official image and price. Nothing is saved until Craig taps Save.
+   Camera reading: the browser's own BarcodeDetector where it exists
+   (Chrome / Edge); otherwise ZXing, loaded lazily from the same CDN
+   the label reader already uses. If the camera can't be used at all,
+   a photo of the barcode or typing the digits works instead. */
+function eanCheck(code){
+  code = String(code || "").replace(/\D/g, "");
+  if (!/^\d{8}$|^\d{12}$|^\d{13}$/.test(code)) return false;
+  var digits = code.split("").map(Number);
+  var check = digits.pop();
+  var sum = 0;
+  for (var i = digits.length - 1, pos = 1; i >= 0; i--, pos++){
+    sum += digits[i] * (pos % 2 === 1 ? 3 : 1);
+  }
+  return (10 - (sum % 10)) % 10 === check;
+}
+var barcodeStream = null, barcodeRaf = 0, barcodeReader = null,
+    barcodeActive = false, barcodeDetector = null, zxingPromise = null;
+function barcodeStatus(msg){ var el = $("#barcode-status"); if (el) el.textContent = msg || ""; }
+function stopBarcodeCamera(){
+  barcodeActive = false;
+  if (barcodeRaf){ cancelAnimationFrame(barcodeRaf); barcodeRaf = 0; }
+  if (barcodeReader){ try { barcodeReader.reset(); } catch(e){} barcodeReader = null; }
+  if (barcodeStream){ barcodeStream.getTracks().forEach(function(t){ t.stop(); }); barcodeStream = null; }
+  var v = $("#barcode-video"); if (v) v.srcObject = null;
+  var view = $("#barcode-view"); if (view) view.classList.add("off");
+}
+/* Every way out of the sheet runs through closeOv, so wrap it once
+   and the camera can never be left running behind the sheet. */
+if (typeof closeOv === "function" && !closeOv.__barcodeWrapped){
+  var _closeOvBarcode = closeOv;
+  var _closeOvWrapped = function(id){
+    if (id === "ov-barcode") stopBarcodeCamera();
+    return _closeOvBarcode(id);
+  };
+  _closeOvWrapped.__barcodeWrapped = true;
+  closeOv = _closeOvWrapped;
+}
+function loadZxing(){
+  if (window.ZXing && ZXing.BrowserMultiFormatReader) return Promise.resolve();
+  if (zxingPromise) return zxingPromise;
+  zxingPromise = new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+    s.onload = function(){
+      if (window.ZXing && ZXing.BrowserMultiFormatReader) resolve();
+      else { zxingPromise = null; reject(new Error("barcode reader unavailable")); }
+    };
+    s.onerror = function(){ zxingPromise = null; reject(new Error("barcode reader download failed")); };
+    document.head.appendChild(s);
+  });
+  return zxingPromise;
+}
+function resolveBarcode(code){
+  barcodeStatus("Barcode " + code + " — looking it up…");
+  return fetch("/api/barcode", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok && j.name){
+      closeOv("ov-barcode");
+      openForm(null, { list: "cellar",
+        name: j.name || "", producer: j.producer || "", vintage: j.vintage || "",
+        region: j.region || "", country: j.country || "", grapes: j.grapes || "",
+        style: j.style || "" });
+      toast("Barcode matched: " + [j.producer, j.name, j.vintage].filter(Boolean).join(" ") + " — details are being pulled in.");
+      runFormLookup();
+      return;
+    }
+    if (j && j.reason === "not-wine"){
+      barcodeStatus("That barcode is " + (j.name || "a product") + " — not a wine. Try scanning the label instead, or add the wine by hand.");
+      return;
+    }
+    barcodeStatus(j && j.message
+      ? j.message
+      : "No wine found for barcode " + code + " — try scanning the label, or add the wine by hand.");
+  }).catch(function(){
+    barcodeStatus("The barcode lookup could not reach the server — check the connection and try again.");
+  });
+}
+function onBarcodeRead(raw){
+  var code = String(raw || "").replace(/\D/g, "");
+  if (!eanCheck(code)){
+    barcodeStatus("That didn't read as a valid barcode — hold the bottle steady and try again.");
+    return;
+  }
+  stopBarcodeCamera();
+  resolveBarcode(code);
+}
+function scanBarcodeNative(video){
+  function tick(){
+    if (!barcodeActive) return;
+    if (video.readyState >= 2 && barcodeDetector){
+      barcodeDetector.detect(video).then(function(codes){
+        if (!barcodeActive) return;
+        if (codes && codes.length) { onBarcodeRead(codes[0].rawValue); return; }
+        barcodeRaf = requestAnimationFrame(tick);
+      }).catch(function(){
+        if (barcodeActive) barcodeRaf = requestAnimationFrame(tick);
+      });
+    } else if (barcodeActive){
+      barcodeRaf = requestAnimationFrame(tick);
+    }
+  }
+  barcodeRaf = requestAnimationFrame(tick);
+}
+function startBarcodeCamera(){
+  var view = $("#barcode-view");
+  view.classList.remove("off");
+  barcodeStatus("Starting the camera — point it at the barcode on the back of the bottle…");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    view.classList.add("off");
+    barcodeStatus("This browser can't open the camera here — choose a photo of the barcode, or type the number below.");
+    return;
+  }
+  /* Native detector first (Chrome / Edge): it reads straight off the
+     live video. iPhone Safari has no native detector, so ZXing takes
+     over there and opens the camera itself. */
+  var useNative = false;
+  try {
+    if ("BarcodeDetector" in window){
+      barcodeDetector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      useNative = true;
+    }
+  } catch(e){ barcodeDetector = null; }
+  if (useNative){
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function(stream){
+      if (!barcodeActive){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+      barcodeStream = stream;
+      var v = $("#barcode-video"); v.srcObject = stream;
+      return v.play().then(function(){ scanBarcodeNative(v); });
+    }).catch(function(e){
+      view.classList.add("off");
+      barcodeStatus(e && e.name === "NotAllowedError"
+        ? "Camera access was blocked — allow the camera for this site, or choose a photo of the barcode / type the number instead."
+        : "The camera couldn't be opened — choose a photo of the barcode, or type the number below.");
+    });
+    return;
+  }
+  loadZxing().then(function(){
+    if (!barcodeActive) return;
+    barcodeReader = new ZXing.BrowserMultiFormatReader();
+    barcodeStatus("Point the camera at the barcode on the back of the bottle…");
+    barcodeReader.decodeFromVideoDevice(null, "barcode-video", function(result, err){
+      if (!barcodeActive) return;
+      if (result) onBarcodeRead(result.getText());
+      /* err is set on most frames while nothing is in view yet; ignore it. */
+    });
+  }).catch(function(){
+    view.classList.add("off");
+    barcodeStatus("The live barcode reader couldn't load — choose a photo of the barcode, or type the number below.");
+  });
+}
+function decodeBarcodePhoto(file){
+  if (!file) return;
+  barcodeStatus("Reading the barcode from the photo…");
+  var url = URL.createObjectURL(file);
+  function done(){ URL.revokeObjectURL(url); }
+  function fail(){
+    done();
+    barcodeStatus("No barcode could be read from that photo — try a closer, sharper photo, or type the number below.");
+  }
+  if ("BarcodeDetector" in window){
+    var det = null;
+    try { det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] }); } catch(e){}
+    if (det){
+      var src = window.createImageBitmap ? createImageBitmap(file) : Promise.reject(new Error("no bitmap"));
+      Promise.resolve(src).then(function(bmp){
+        return det.detect(bmp).then(function(codes){
+          if (bmp.close) bmp.close();
+          done();
+          if (codes && codes.length) onBarcodeRead(codes[0].rawValue);
+          else fail();
+        });
+      }).catch(fail);
+      return;
+    }
+  }
+  loadZxing().then(function(){
+    var reader = new ZXing.BrowserMultiFormatReader();
+    return reader.decodeFromImageUrl(url).then(function(result){
+      done();
+      onBarcodeRead(result.getText());
+    }).catch(fail);
+  }).catch(fail);
+}
+function openBarcodeSheet(){
+  barcodeActive = true;
+  var wrap = $("#barcode-manual-wrap"); if (wrap) wrap.hidden = true;
+  var input = $("#barcode-manual"); if (input) input.value = "";
+  barcodeStatus("");
+  openOv("ov-barcode");
+  startBarcodeCamera();
+}
+$("#btn-barcode").addEventListener("click", function(){
+  if (!ensureReady()) return;
+  openBarcodeSheet();
+});
+$("#btn-barcode-photo").addEventListener("click", function(){
+  stopBarcodeCamera();
+  $("#file-barcode").click();
+});
+$("#file-barcode").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (f) decodeBarcodePhoto(f);
+});
+$("#btn-barcode-manual").addEventListener("click", function(){
+  stopBarcodeCamera();
+  var wrap = $("#barcode-manual-wrap");
+  wrap.hidden = false;
+  barcodeStatus("Type the digits printed under the barcode.");
+  var input = $("#barcode-manual");
+  if (input) input.focus();
+});
+$("#btn-barcode-lookup").addEventListener("click", function(){
+  var code = ($("#barcode-manual").value || "").replace(/\D/g, "");
+  if (!eanCheck(code)){
+    barcodeStatus("That doesn't look like a valid barcode number — check the digits and try again.");
+    return;
+  }
+  resolveBarcode(code);
+});
+$("#barcode-manual").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); $("#btn-barcode-lookup").click(); }
+});
+
 
 /* ---------- auto-pulled wine details, scores & reviews ----------
    The label photo is read on the device (built-in text detection where
@@ -2556,11 +2944,18 @@ function lookupWine(identity, opts){
       officialLabel: official ? official.officialLabel : null,
       lookupAt: todayISO(), resultCount: relevant.length
     };
-    /* Only cache a lookup that actually pulled an image. Caching an
-       image-less result meant every later Refresh in the same session
-       instantly returned the same failure and never searched again. */
-    if (official) lookupCache[key] = out;
-    return out;
+    /* Scores come from the server's trusted-source lookup, alongside
+       the findings — one entry per source, null when nothing is
+       published. A failed scores call leaves the wine's existing
+       scores alone. */
+    return fetchServerScores(identity).then(function(scores){
+      if (scores) out.scores = scores;
+      /* Only cache a lookup that actually pulled an image. Caching an
+         image-less result meant every later Refresh in the same session
+         instantly returned the same failure and never searched again. */
+      if (official) lookupCache[key] = out;
+      return out;
+    });
   });
 }
 function pulledHTML(lookup){
@@ -2611,6 +3006,8 @@ function lookupSummary(lookup){
   var parts = [];
   if (facts) parts.push(facts + (facts === 1 ? " detail" : " details"));
   if (ratings) parts.push(ratings + (ratings === 1 ? " score" : " scores"));
+  var scored = (lookup.scores || []).filter(function(s){ return s.score; }).length;
+  if (scored) parts.push(scored + (scored === 1 ? " trusted score" : " trusted scores"));
   if (notes) parts.push(notes + (notes === 1 ? " tasting note" : " tasting notes"));
   if (lookup.officialPhoto)
     parts.push(lookup.officialLabel === "Official image"
@@ -2620,6 +3017,7 @@ function lookupSummary(lookup){
 
 /* ---------- add / edit form ---------- */
 var formState = { id:null, list:"cellar", photo:null, facts:[], findings:[],
+  scores:[], scoresAt:null,
   officialPhoto:null, officialSource:null, officialSourceUrl:null, officialLabel:null,
   lookupAt:null, lookupKey:"", styleAuto:true, lookupSeq:0,
   savedId:null, officialRemoved:false };
@@ -2740,6 +3138,7 @@ function applyLookupToForm(lookup, identity){
     formState.facts = lookup.facts || [];
   if ((lookup.findings && lookup.findings.length) || !formState.findings.length)
     formState.findings = lookup.findings || [];
+  if (lookup.scores) { formState.scores = lookup.scores; formState.scoresAt = lookup.lookupAt || todayISO(); }
   if (lookup.officialPhoto){
     formState.officialPhoto = lookup.officialPhoto;
     formState.officialSource = lookup.officialSource || null;
@@ -2781,6 +3180,9 @@ function attachLookupToSavedWine(lookup, identity){
   }
   if (lookup.findings && lookup.findings.length && !(w.findings && w.findings.length)){
     w.findings = lookup.findings; changed = true;
+  }
+  if (lookup.scores && !(w.scores && w.scores.length)){
+    w.scores = lookup.scores; w.scoresAt = lookup.lookupAt || todayISO(); changed = true;
   }
   ["region","country","grapes"].forEach(function(k){
     if (lookup.fields && lookup.fields[k] && !w[k]){ w[k] = lookup.fields[k]; changed = true; }
@@ -2826,7 +3228,7 @@ $("#btn-form-lookup").addEventListener("click", function(){ runFormLookup(true);
   $("#wine-form").elements[k].addEventListener("input", function(){
     if (!formState.lookupKey) return;
     if (identityKey(formIdentity()) !== formState.lookupKey){
-      formState.facts = []; formState.findings = []; formState.lookupAt = null;
+      formState.facts = []; formState.findings = []; formState.scores = []; formState.scoresAt = null; formState.lookupAt = null;
       /* Keep the bottle image: correcting a name or adding the vintage
          after a lookup used to wipe it, and saving then lost it for
          good. Auto-fill replaces it if the wine really has changed,
@@ -2877,6 +3279,8 @@ function openForm(wine, preset){
       formState.officialLabel = preset.officialLabel || null;
       formState.facts = preset.facts || [];
       formState.findings = preset.findings || [];
+      formState.scores = preset.scores || [];
+      formState.scoresAt = preset.scoresAt || null;
       formState.lookupAt = preset.lookupAt || null;
       if (preset.facts || preset.findings || preset.officialPhoto) formState.lookupKey = identityKey(preset);
       setFormList(preset.list || "cellar");
@@ -2901,7 +3305,8 @@ $("#wine-form").addEventListener("submit", function(e){
     marketPrice: v("marketPrice"), targetPrice: v("targetPrice"),
     boughtFrom: v("boughtFrom"), notes: v("notes"),
     list: formState.list, photo: formState.photo, facts: formState.facts,
-    findings: formState.findings, lookupAt: formState.lookupAt,
+    findings: formState.findings, scores: formState.scores, scoresAt: formState.scoresAt,
+    lookupAt: formState.lookupAt,
     officialPhoto: formState.officialPhoto, officialSource: formState.officialSource,
     officialSourceUrl: formState.officialSourceUrl, officialLabel: formState.officialLabel
   };
@@ -3129,6 +3534,8 @@ function shopAdd(list){
     style: shopParsed.style || fields.style || "",
     facts: shopLookup ? shopLookup.facts : [],
     findings: shopLookup ? shopLookup.findings : [],
+    scores: shopLookup ? shopLookup.scores : [],
+    scoresAt: shopLookup ? shopLookup.lookupAt : null,
     lookupAt: shopLookup ? shopLookup.lookupAt : null,
     officialPhoto: shopLookup ? shopLookup.officialPhoto : null,
     officialSource: shopLookup ? shopLookup.officialSource : null,
@@ -3255,6 +3662,10 @@ function openDetail(id, keepOpen){
             : 'Refresh details &amp; pull official image')
         : 'Pull in details, reviews &amp; official image')
     + '</button></div>'
+    + '<h3 class="sec">Scores from trusted sources</h3><div id="detail-scores">' + scoresSectionHTML(w.scores) + '</div>'
+    + (w.scoresAt ? '<p class="checked">Scores checked ' + esc(fmtDate(w.scoresAt)) + ".</p>" : "")
+    + '<p class="lookup-status" id="detail-scores-status" role="status"></p>'
+    + '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="btn-refresh-scores">Refresh scores</button></div>'
     + '<h3 class="sec">More on the web</h3><div class="lookup">'
     + lookupLinks(w.name, w.producer, w.vintage) + '</div>';
 
@@ -3312,6 +3723,7 @@ function openDetail(id, keepOpen){
         w.facts = lookup.facts;
       if ((lookup.findings && lookup.findings.length) || !(w.findings && w.findings.length))
         w.findings = lookup.findings;
+      if (lookup.scores) { w.scores = lookup.scores; w.scoresAt = lookup.lookupAt; }
       if (lookup.officialPhoto){
         w.officialPhoto = lookup.officialPhoto;
         w.officialSource = lookup.officialSource || null;
@@ -3338,6 +3750,29 @@ function openDetail(id, keepOpen){
     }).catch(function(){
       toast("The lookup could not reach the web — check the connection and try again.");
       openDetail(id, true);
+    });
+  });
+  var scoresBtn = $("#btn-refresh-scores");
+  if (scoresBtn) scoresBtn.addEventListener("click", function(){
+    scoresBtn.disabled = true; scoresBtn.textContent = "Checking scores…";
+    var status = $("#detail-scores-status");
+    if (status) status.textContent = "Checking trusted sources for " +
+      [w.producer, w.name, w.vintage].filter(Boolean).join(" ") + "…";
+    fetchServerScores(w).then(function(scores){
+      if (!byId(id)) return; /* deleted while looking up */
+      if (!scores){
+        scoresBtn.disabled = false; scoresBtn.textContent = "Refresh scores";
+        toast("The scores lookup could not reach the server — try again.");
+        return;
+      }
+      w.scores = scores; w.scoresAt = todayISO();
+      save().then(function(ok){
+        render(); openDetail(id, true);
+        if (!ok){ toast("Scores pulled in, but saving failed — export a backup, then try again."); return; }
+        var n = scores.filter(function(s){ return s.score; }).length;
+        toast(n ? "Found scores from " + n + " of " + scores.length + " trusted sources."
+          : "No published scores found for this one yet.");
+      });
     });
   });
   var checkBtn = $("#btn-check-price");
@@ -3703,6 +4138,74 @@ function maybeAutoWatch(){
     checkPricesBatch(stale, $("#watch-status"), null, "");
   }, 1800);
 }
+
+/* ---------- premium: price history chart ----------
+   A clean line chart of the wine's real recorded prices (w.priceHistory,
+   as saved by price checks and the daily cron). No invented points: with
+   fewer than two recorded prices there is no chart, just an honest note. */
+function priceChartHTML(w){
+  var hist = (w.priceHistory || []).slice().sort(function(a,b){
+    return String(a.date).localeCompare(String(b.date));
+  });
+  if (!hist.length) return "";
+  if (hist.length === 1){
+    return '<p class="muted" style="margin:10px 0 0">Only one price recorded so far ('
+      + esc(fmtMoney(hist[0].price)) + ' on ' + esc(fmtDate(hist[0].date))
+      + '). Check the price again later and a chart will build up here.</p>';
+  }
+  var W = 320, H = 118, PL = 40, PR = 10, PT = 16, PB = 20;
+  var prices = hist.map(function(h){ return h.price; });
+  var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+  if (max === min){ max = min * 1.1 + 0.5; min = Math.max(0, min * 0.9 - 0.5); }
+  var pad = (max - min) * 0.15; min = Math.max(0, min - pad); max = max + pad;
+  function X(i){ return PL + (W - PL - PR) * (hist.length === 1 ? 0.5 : i / (hist.length - 1)); }
+  function Y(p){ return PT + (H - PT - PB) * (1 - (p - min) / (max - min)); }
+  var pts = hist.map(function(h, i){ return [X(i), Y(h.price)]; });
+  var line = pts.map(function(p, i){ return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+  var area = line + " L" + pts[pts.length - 1][0].toFixed(1) + " " + (H - PB)
+    + " L" + pts[0][0].toFixed(1) + " " + (H - PB) + " Z";
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Price history: from '
+    + esc(fmtMoney(hist[0].price)) + ' on ' + esc(fmtDate(hist[0].date)) + ' to '
+    + esc(fmtMoney(hist[hist.length - 1].price)) + ' on ' + esc(fmtDate(hist[hist.length - 1].date))
+    + ', ' + hist.length + ' checks.">';
+  [min, (min + max) / 2, max].forEach(function(v){
+    svg += '<line class="grid-line" x1="' + PL + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - PR)
+      + '" y2="' + Y(v).toFixed(1) + '"/>'
+      + '<text class="axis" x="' + (PL - 4) + '" y="' + (Y(v) + 3).toFixed(1)
+      + '" text-anchor="end">' + esc(fmtMoney(Math.round(v * 100) / 100)) + '</text>';
+  });
+  var paid = num(w.price);
+  if (paid){
+    svg += '<line class="ref ref-paid" x1="' + PL + '" y1="' + Y(paid).toFixed(1) + '" x2="' + (W - PR)
+      + '" y2="' + Y(paid).toFixed(1) + '"/>'
+      + '<text class="axis ref-label" x="' + (W - PR) + '" y="' + Math.max(10, Y(paid) - 4).toFixed(1)
+      + '" text-anchor="end" fill="#b3a08e">Paid ' + esc(fmtMoney(paid)) + '</text>';
+  }
+  var tp = num(w.targetPrice);
+  if (w.list === "wishlist" && tp){
+    svg += '<line class="ref ref-target" x1="' + PL + '" y1="' + Y(tp).toFixed(1) + '" x2="' + (W - PR)
+      + '" y2="' + Y(tp).toFixed(1) + '"/>'
+      + '<text class="axis ref-label" x="' + (W - PR) + '" y="' + Math.max(10, Y(tp) - 4).toFixed(1)
+      + '" text-anchor="end" fill="#c14b68">Target ' + esc(fmtMoney(tp)) + '</text>';
+  }
+  svg += '<path class="area" d="' + area + '"/>'
+    + '<path class="line" d="' + line + '"/>';
+  pts.forEach(function(p, i){
+    var last = i === pts.length - 1;
+    svg += '<circle class="dot' + (last ? ' dot-last' : '') + '" cx="' + p[0].toFixed(1)
+      + '" cy="' + p[1].toFixed(1) + '" r="' + (last ? 4.5 : 3) + '">'
+      + '<title>' + esc(fmtMoney(hist[i].price)) + ' on ' + esc(fmtDate(hist[i].date)) + '</title></circle>';
+  });
+  svg += '<text class="axis" x="' + PL + '" y="' + (H - 6) + '">' + esc(fmtDate(hist[0].date)) + '</text>'
+    + '<text class="axis" x="' + (W - PR) + '" y="' + (H - 6) + '" text-anchor="end">'
+    + esc(fmtDate(hist[hist.length - 1].date)) + '</text></svg>';
+  var legend = '<p class="chart-legend"><span><span class="sw"></span>Price checked</span>'
+    + (paid ? '<span><span class="sw paid"></span>Paid ' + esc(fmtMoney(paid)) + '</span>' : '')
+    + ((w.list === "wishlist" && tp) ? '<span><span class="sw target"></span>Target ' + esc(fmtMoney(tp)) + '</span>' : '')
+    + '<span><span class="sw best"></span>Latest ' + esc(fmtMoney(hist[hist.length - 1].price)) + '</span></p>';
+  return '<div class="price-chart">' + svg + '</div>' + legend;
+}
+
 function priceSectionHTML(w){
   var mp = num(w.marketPrice), tp = num(w.targetPrice), drop = lastDrop(w);
   var html = '<h3 class="sec">' + (w.list === "wishlist" ? "Price watch" : "Price &amp; value") + '</h3>';
@@ -3731,6 +4234,7 @@ function priceSectionHTML(w){
       + (w.list === "wishlist" && !tp ? ' Set a target price in Edit and you will be flagged here when it drops to it.' : '')
       + '</p>';
   }
+  html += priceChartHTML(w);
   var hist = (w.priceHistory || []).slice(-6).reverse();
   if (hist.length > 1){
     html += '<ul class="price-history">' + hist.map(function(h){
@@ -6145,6 +6649,7 @@ $("#file-import").addEventListener("change", function(e){
       sanitizeOfficial(w);
       w.facts = sanitizeFacts(w.facts);
       w.findings = sanitizeFindings(w.findings);
+      w.scores = sanitizeScores(w.scores);
       w.lookupAt = typeof w.lookupAt === "string" ? w.lookupAt : null;
       w.imageTriedAt = typeof w.imageTriedAt === "string" ? w.imageTriedAt : null;
       w.imageOptOut = w.imageOptOut === true;
@@ -6248,6 +6753,7 @@ function initFromDevice(){
       sanitizeOfficial(w);
       w.facts = sanitizeFacts(w.facts);
       w.findings = sanitizeFindings(w.findings);
+      w.scores = sanitizeScores(w.scores);
       w.lookupAt = typeof w.lookupAt === "string" ? w.lookupAt : null;
       w.imageTriedAt = typeof w.imageTriedAt === "string" ? w.imageTriedAt : null;
       w.imageOptOut = w.imageOptOut === true;
