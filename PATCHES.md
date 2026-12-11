@@ -445,3 +445,67 @@ exactly as before, with no tab bar.
   still wrap, tab bar and FAB still work, no JS errors. jsdom has
   no layout engine, so "one row" rests on the computed styles
   (nowrap + no-shrink + no-wrap text), not measured positions.
+
+## Design improvements, round 2 (`scripts/patch-design2.py`)
+
+Seven design items on the phone app, notebook identity kept
+throughout. Applied by `scripts/patch-design2.py` (snippets
+`scripts/snippets/design2.css` and `design2.js`); idempotent,
+fails loudly on a missing or ambiguous anchor.
+
+- **Bottle page hero:** the detail sheet's top is a profile — big
+  bottle photo (132px thumb), the vintage as a large serif number,
+  Craig's rating prominent with filled glasses + number. The
+  "Vintage" and "Your rating" facts were dropped from the facts
+  list because the hero shows them; the sheet opens and closes
+  exactly as before.
+- **Catalogue photo treatment:** `.thumb` (cards, hero,
+  recommendations, timeline) has one soft cream backdrop (#F7F4EE)
+  with a gentle shadow and a 1px inset rule, so photos of different
+  shapes and backgrounds look uniform. Photos are never cropped or
+  distorted.
+- **Stats visuals:** a `#stat-visuals` block under the four stat
+  numbers, rendered by `renderStatVisuals()` from the real cellar:
+  bottles in the cellar by style (Red / White / Rosé / Orange /
+  Sparkling, plus Other when present) as small bars, and the
+  average rating as a gauge with the tasting count. Honest with
+  one bottle (a single bar); hidden entirely with an empty cellar.
+- **Card quick actions:** each card carries "Log a drink" (cellar
+  wines with bottles left — opens the existing `openDrink` form)
+  and a wishlist toggle ("Add to wishlist" / "Move to cellar").
+  Both stop propagation so the card itself does not open, and the
+  card's click/keydown handlers ignore events from the buttons.
+  The toggle is `toggleWineList(w)`, shared with the detail
+  sheet's Move button, so the move logic lives in one place.
+  In-flow buttons, so they lay out the same at iPad widths.
+- **Journal timeline:** each tasting entry now leads with the date
+  in serif (`.tl-date`, from `fmtDate`), then the photo, name,
+  rating with glasses and note in one entry. Same data, same month
+  grouping; the date left the `meta` line.
+- **Filled-glass ratings:** `glassesHTML(rating)` renders ten
+  small wine-glass SVGs, filled burgundy to the rounded rating,
+  outline for the rest; the number stays alongside ("8/10"). Used
+  on cards (a row under the meta), in journal entries, on the
+  detail hero and in the detail Tastings list. The existing rating
+  badge/pill is untouched.
+- **Sort control:** a `<select id="sort-by">` next to the search
+  on the Cellar tab — Default (current order: cellar, finished,
+  wishlist; newest added first), Highest rated, Vintage newest /
+  oldest, Price highest / lowest (current price, else price paid),
+  Date added newest / oldest. Session-only (`var sortBy`);
+  `sortWines(a, b)` replaces the old comparator in `render()`, so
+  it composes with the search and filter chips.
+- Verification (11 Dec 2026): `npm run build` passes; inline JS
+  parses; jsdom render checks (harness in
+  `/tmp/verify/verify-design2.js`) — seeded cellar (Errazuriz
+  2024, Catena Malbec 2023 rated 8 with a drink logged at 9,
+  Cloudy Bay Sauvignon Blanc 2023 wishlist) and empty cellar:
+  hero, photo backdrop, stat visuals (including the one-bottle
+  case), quick actions (log-a-drink opens the form without the
+  detail sheet; wishlist toggle moves the wine and the button
+  label follows), journal entries, glass ratings with numbers,
+  every sort order reordering the list and composing with search
+  + filter chips, and tab bar / FAB / scan / scores / drinkers /
+  price history / recommendations / backup all still working, no
+  JS errors. jsdom has no layout engine, so pixel positions were
+  not measured — structure and computed styles were checked.

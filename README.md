@@ -213,6 +213,16 @@ auth cookie; the middleware redirects to `/login` without one.
   (favicon, apple-touch-icon, 192/512 PNGs) for the home screen.
   Nothing was removed: every section lives under one of the tabs.
   Applied by `scripts/patch-professional.py`; see `PATCHES.md`.
+- **Design improvements, round 2:** bottle-page hero (big photo,
+  large serif vintage, rating with filled glasses), catalogue photo
+  treatment (one cream backdrop + gentle shadow on every bottle
+  photo), stats visuals (bottles by style as bars, average rating
+  as a gauge), card quick actions (log a drink / wishlist toggle
+  without opening the detail page), tasting history as a journal,
+  ratings as filled wine glasses with the number alongside, and a
+  sort control (rating, vintage, price, date added) next to the
+  search. Applied by `scripts/patch-design2.py`; see `PATCHES.md`.
+
 
 ## Run locally
 
