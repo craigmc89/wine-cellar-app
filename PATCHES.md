@@ -248,3 +248,79 @@ idempotent, fails loudly on a missing or ambiguous anchor.
   found yet" and six "No score published". Not verified in a real
   browser: tapping Refresh scores on a phone and watching the
   section appear.
+
+## Label scanner (`scripts/patch-labelscan.py`)
+
+The label scanner used to run one OCR pass (whole photo, contrast
+stretch, PSM 6) and take the first lines as producer and name, with
+no plausibility check — so Craig's Prima Luna Frascati label (a
+screenshot of the bottle in Safari) was read as producer "« Safari"
+and name "rr Ri Zine", and the app searched the web for that
+gibberish. Applied by `scripts/patch-labelscan.py` (snippet
+`scripts/snippets/labelscan.js`); idempotent, fails loudly on a
+missing or ambiguous anchor, `--force` re-applies after restoring
+from the pre-patch backup.
+
+- **Multi-pass OCR (`readLabelMultiPass`):** pass 1 whole photo,
+  contrast stretch, PSM 6; pass 2 whole photo, Otsu binarisation
+  (`otsuThreshold`), PSM 6 — binarising keeps light-coloured print
+  the stretch can wash out; pass 3 only when the best so far is
+  weak, a bottle-band crop (x 0.15–0.85, y 0.20–0.95) at PSM 11
+  (sparse text — suits a label with an illustration in the middle).
+  Passes are scored (`scoreOcrPass`: confidence of real words +
+  bonus per high-confidence word + 25 per wine-vocabulary hit:
+  grape, region ×2, country, DOC/DOCG/IGT/IGP/AOC/AOP/
+  denominazione/appellation/controllata/garantita/estate/reserva/
+  reserve/vineyard/château/domaine) and the best wins. A strong
+  read (≥5 real words, wine vocabulary, mean confidence ≥75) stops
+  the later passes, so a clean label costs one pass and a hard
+  label earns all three. The band crop is what cuts the phone's
+  status bar and Safari chrome ("« Safari") out of the read.
+- **Defensive parsing (`parseLabelText` reworked):**
+  `cleanLabelLine` strips junk punctuation and drops fragments
+  (no-vowel tokens, single letters, two-letter tokens not on a
+  small allowlist — "Ri" goes, "di"/"de"/"St" stay); `labelLineScore`
+  scores lines by real words and wine vocabulary, and lines under
+  2 are dropped; lines whose every matched word was read with
+  confidence under 50 are dropped (removes hallucinations like
+  "SROSCATI", confidence 0); a line that is just a fragment of a
+  fuller line ("LUN" inside "PRIMA LUNA") is dropped; descriptor
+  lines (contains, sulphites, bottled by, denominazione, …) are
+  evidence for region/country, never name/producer candidates; a
+  leading junk line is skipped when a later line scores ≥5 (stops
+  the neck-capsule/"« Safari" misread becoming the producer); a
+  region- or country-only line is not part of the name — unless it
+  is the only name line left (FRASCATI is both the region and the
+  wine's name). "Frascati" added to `REGIONS` (was missing).
+- **Plausibility gate (`labelReadPlausible`):** all three label
+  call sites (Scan button, `setFormPhoto`, `setShopPhoto`) now
+  fill the form and fire the web lookup ONLY when the parse is
+  plausible — a real-word name, ≥2 real words across name +
+  producer, `nameScore` ≥4, mean confidence ≥55 with ≥2
+  high-confidence (≥60) real words. Otherwise the form is left
+  blank and Craig is told what was made out ("I could make out:
+  PRIMA LUNA · FRASCATI.") and asked to type the name; the shop
+  flow still shows the tappable OCR lines so he can tap the right
+  one, but does not auto-lookup. The wine-list reader is untouched.
+- **Bugs found and fixed during testing:** (1) the best-pass
+  comparison compared a number with the score object
+  (`s.score > best.score`), which is always false, so the first
+  pass always won — now `best.score.score`; (2) the early-stop bar
+  was too low (4 words, one vocabulary hit), so the band pass
+  never ran on the Prima Luna label — now 5 words, vocabulary and
+  mean confidence ≥75, checked after pass 1 as well as pass 2.
+- **Verification (11 Dec 2026):** real tesseract.js 5.1.1 against
+  Craig's actual bottle photo plus a synthetic Errazuriz label;
+  26/26 checks pass (harness in `~/workspace/ocr-test-scratch/`,
+  deleted after the work). Prima Luna Frascati: producer "Prima
+  Luna", name "Frascati", region "Frascati", country "Italy",
+  plausible, mean confidence 76, all three passes used. Errazuriz
+  Reserva Estate Malbec 2024: producer "Errazuriz", name "Reserva
+  Estate Malbec", vintage 2024, region "Aconcagua Valley",
+  country "Chile", grapes "Malbec", style "Red", plausible, one
+  pass. The original gibberish ("« Safari / rr Ri Zine") is
+  correctly judged NOT plausible, so no lookup fires. `npm run
+  build` passes; inline JS parses (`node --check`); every feature
+  marker still present. Not verified in a real browser: scanning
+  the Prima Luna bottle on Craig's iPhone and watching the form
+  fill in correctly.

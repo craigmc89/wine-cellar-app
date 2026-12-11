@@ -178,6 +178,15 @@ auth cookie; the middleware redirects to `/login` without one.
   headings, small-caps fact labels), readable type on a phone,
   subtle depth on cards and sheets, and polished button states.
   Layout order and every feature are unchanged.
+- **Label scanner (fixed 11 Dec 2026):** the photo scan now reads
+  the label in up to three OCR passes (whole photo, Otsu-binarised,
+  bottle-band crop at PSM 11) and keeps the best-scoring read, then
+  parses defensively (junk tokens and fragments dropped,
+  low-confidence hallucinations removed, descriptor lines kept out
+  of the name). The web lookup only fires when the read is
+  plausible; otherwise the form stays blank and Craig is shown what
+  was made out and asked to type the name. Applied by
+  `scripts/patch-labelscan.py`; see `PATCHES.md`.
 - **Warm tasting-notebook restyle:** replaces the dark cellar-journal
   look throughout (including the login page) with a linen notebook:
   #F7F4EE background, #FFFDF9 cards, deep burgundy #6E2133 primary,
