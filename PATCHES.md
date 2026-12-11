@@ -106,7 +106,6 @@ or changing any feature. Applied by `scripts/patch-notebook.py`
 `scripts/snippets/notebook.js`); idempotent, fails loudly on a
 missing or ambiguous anchor, and verified by re-applying it to the
 pre-restyle page and diffing byte-for-byte.
-
 - **Look:** `:root` redefined to the notebook palette (#F7F4EE
   background, #FFFDF9 cards, #EFEAE0 fills, #E2DBD0 borders,
   #1F1B18 text, #665E57 secondary, #6E2133 burgundy primary,
@@ -168,3 +167,62 @@ pre-restyle page and diffing byte-for-byte.
 - **Not verified:** the look on a real iPhone (Safari rendering,
   Google Fonts loading, camera/barcode flows) and the live Vercel
   deploy beyond the GitHub push — Vercel auto-deploys from the repo.
+
+## "What drinkers say" (`scripts/patch-drinkers.py`)
+
+Community & customer reviews, shown on a wine's page only when
+every trusted critic score came back "No score published" — a blank
+scores section is a poor answer when drinkers have reviewed the
+bottle. Applied by `scripts/patch-drinkers.py` (snippets
+`scripts/snippets/drinkers.js` and `scripts/snippets/drinkers.css`);
+idempotent, fails loudly on a missing or ambiguous anchor.
+
+- **Server:** `POST /api/drinkers` (`lib/search-server.js` →
+  `lookupDrinkerReviews`). Sources, in order: Majestic, Waitrose
+  Cellar, The Wine Society, Laithwaites, CellarTracker community
+  tasting notes, and — best-effort only, from search snippets —
+  Vivino ratings (never fetched directly, never forced). Other UK
+  retailers (Virgin Wines, Naked Wines, Tesco, Sainsbury's, Wine
+  Direct) are accepted when they surface in the general queries.
+  One entry per source, at most six.
+- **Acceptance (never guess):** the result or page must name the
+  exact wine (producer + name, vintage matched when given; a title
+  naming the wine as NV is a different bottling). A star rating must
+  sit next to "out of 5" / "/5" / "stars" wording. A review quote
+  must read like a review: retailer snippets need review wording
+  ("review", "customer", "rated") — sensory language alone is the
+  shop's own product description; CellarTracker snippets need
+  sensory language — review wording alone is the site's own page
+  blurb. A source link is dropped rather than mislinked when a
+  search result rebuilds it as a bare listing page (Brave strips
+  query strings from CellarTracker URLs). Nothing found returns an
+  empty array, shown honestly as "No drinker reviews found yet".
+- **Frontend:** `sanitizeDrinkerReviews()` / `fetchServerDrinkers()`
+  / `drinkersSectionHTML()` next to the scores block; the section
+  sits under the scores on the detail page, labelled "Community &
+  customer reviews — not critic scores", reusing the `.finding`
+  card (burgundy ★ rating, 1px rules). **Refresh scores** now
+  refreshes both scores and drinker reviews in one tap; the
+  auto-pull (scan / add by hand / Scan in the shop / Refresh) picks
+  them up too, via `formState` and `attachLookupToSavedWine` exactly
+  like scores. Results save on the wine (`w.drinkerReviews`,
+  `w.drinkerReviewsAt`) and are sanitised on load/import like
+  scores.
+- **Verification (11 Dec 2026):** `npm run build` passes cleanly;
+  inline JS parses (`node --check`); every feature marker still
+  present (scan, shop scanner, barcode, wine-list scanner, open
+  tonight, cellar value, price watch, recommendations, timeline,
+  search-as-you-type, scores, price chart, backup, notebook
+  styling). Live lookup via `POST /api/drinkers` on a local dev
+  server: Château Margaux 2015 returned one genuine CellarTracker
+  community note; Errazuriz Reserva Estate Malbec 2024 returned no
+  reviews — confirmed honest by a general web search showing no
+  published drinker reviews for that wine. One false positive found
+  and fixed during testing: a CellarTracker page blurb ("Community
+  wine reviews and ratings on NV …") was accepted as a review; the
+  extractor now requires sensory language for CellarTracker notes
+  and rejects NV titles, and the genuine note for Catena Malbec
+  2023 ("Stags wrote: 91 Points … Integrated fruit, coffee,
+  peppery, perfectly balanced…") survives. Not verified in a real
+  browser: tapping Refresh scores on a phone and watching the
+  section appear.
