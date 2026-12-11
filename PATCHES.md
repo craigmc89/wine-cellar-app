@@ -540,3 +540,41 @@ fails loudly on a missing or ambiguous anchor.
   no JS errors. jsdom has no layout engine, so "fully visible"
   rests on the computed styles (grid / flex, no overflow-x,
   wrapping text) and structure, not measured pixel positions.
+
+## Re-add a favourite (`scripts/patch-readd.py`)
+
+- The "Scan & add" grid had five buttons, leaving the sixth cell
+  empty. A sixth button, "Re-add a favourite" (heart glyph, same
+  `btn gold` styling as the other secondary buttons), makes a clean
+  2 columns x 3 rows grid; "Scan a bottle" stays the burgundy
+  primary in the first cell. Applied by
+  `scripts/patch-readd.py` (snippets `scripts/snippets/readd.css`
+  and `readd.js`); idempotent, fails loudly on a missing or
+  ambiguous anchor.
+- Tapping it opens a sheet (`ov-readd`, same overlay pattern as
+  the scan sheet) listing finished bottles (`isFinished`: list
+  "cellar", qty 0), most recently finished first by last drink
+  date, then newest added. Each row shows the bottle thumbnail,
+  vintage + name, producer · region, and the last rating where
+  one was given (filled glasses + number, plus the last-drunk
+  date). Tapping a row adds one bottle back (`qty` + 1, list
+  "cellar") via the existing `save()` / `render()` / `toast()`,
+  closes the sheet and confirms ("Added back to your cellar —
+  2023 Catena Malbec."). With no finished bottles the sheet shows
+  an honest empty state ("Nothing finished yet — log a bottle as
+  drunk and it will wait here, ready to re-add.") instead of a
+  blank list.
+- Verification (11 Dec 2026): `npm run build` passes; inline JS
+  parses; jsdom render checks (harness in
+  `/tmp/verify/verify-readd.js`) — seeded cellar (Errazuriz 2024
+  in cellar, Catena Malbec 2023 finished with a drink logged at 9
+  on 5 Dec 2026, a second finished wine with an older last drink,
+  Cloudy Bay Sauvignon Blanc 2023 wishlist) and a no-finished
+  cellar: 6 buttons in 3 rows of 2, the sheet opens with the
+  finished list in most-recently-finished order, tapping a row
+  adds the bottle back (qty 0 → 1, status back in cellar) with a
+  toast, the empty state shows when nothing is finished, and tab
+  bar / FAB / scan flows / tonight picker / chips / sort / cards
+  / backup all still work, no JS errors. jsdom has no layout
+  engine, so row/column layout rests on structure and computed
+  styles, not measured pixel positions.

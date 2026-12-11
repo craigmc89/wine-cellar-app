@@ -971,6 +971,18 @@
   text-align:center;
   min-width:0;
 }
+/* ---------- re-add a favourite ---------- */
+.readd-list{display:flex;flex-direction:column}
+.readd-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:12px 2px;cursor:pointer;font-family:var(--sans);color:var(--text)}
+.readd-row:last-child{border-bottom:0}
+.readd-row .thumb{width:52px;flex:none}
+.readd-row .readd-body{flex:1;min-width:0}
+.readd-row h3{font-family:var(--serif);font-size:1.05rem;margin:0 0 2px;font-weight:600}
+.readd-row .readd-meta{color:var(--faint);font-size:.88rem}
+.readd-row .readd-rating{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.85rem;color:var(--faint)}
+.readd-row .readd-rating .glasses-num{font-weight:700;color:var(--text)}
+.readd-row .readd-add{flex:none;font-size:.85rem;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:7px 12px}
+.readd-empty{color:var(--faint);line-height:1.55;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -1029,6 +1041,10 @@
     <button class="btn gold" id="btn-barcode" type="button">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M14.5 6v12M18 6v12M20.5 6v12"/></svg>
       Scan barcode
+    </button>
+    <button class="btn gold" id="btn-readd" type="button">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 4 13.6 4 10.2 4 7.6 6 5.5 8.5 5.5c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2C18 5.5 20 7.6 20 10.2c0 3.4-3 6.3-8 10.3z"/></svg>
+      Re-add a favourite
     </button>
     <p class="shop-note">Check a wine before you buy, or photograph a restaurant wine list for the best picks for your taste and what they're worth. Details, scores, reviews, serving notes and the official bottle image are pulled in automatically, with nothing added unless you choose to.</p>
   </section>
@@ -1121,6 +1137,13 @@
         <button type="button" class="scan-opt" data-target="btn-winelist"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Scan a wine list<small>Best picks from a restaurant list</small></span></button>
         <button type="button" class="scan-opt" data-target="btn-add"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add by hand<small>Type the name in yourself</small></span></button>
       </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-readd" role="dialog" aria-modal="true" aria-labelledby="readd-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="readd-title">Re-add a favourite</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+      <div class="readd-list" id="readd-list" data-dynamic></div>
     </div>
   </div>
 
@@ -2192,6 +2215,66 @@ function sortWines(a, b){
   var sortSel = document.getElementById("sort-by");
   if (sortSel) sortSel.addEventListener("change", function(){
     sortBy = sortSel.value; render();
+  });
+})();
+/* ---------- re-add a favourite ---------- */
+function lastFinishedDate(w){
+  var best = "";
+  (w.drinks || []).forEach(function(d){ if (d.date && d.date > best) best = d.date; });
+  return best;
+}
+/* The rating of the most recent tasting that gave one; else the wine's
+   own rating. Null when nobody rated it. */
+function lastRating(w){
+  var ds = w.drinks || [];
+  for (var i = ds.length - 1; i >= 0; i--){
+    var r = num(ds[i].rating);
+    if (r >= 1 && r <= 10) return Math.round(r);
+  }
+  var r2 = num(w.rating);
+  return (r2 >= 1 && r2 <= 10) ? Math.round(r2) : null;
+}
+/* Finished bottles, most recently finished first (last drink date,
+   then newest added). */
+function finishedWines(){
+  return wines.filter(isFinished).sort(function(a, b){
+    return String(lastFinishedDate(b) || b.addedAt || "").localeCompare(String(lastFinishedDate(a) || a.addedAt || ""));
+  });
+}
+function readdRowHTML(w){
+  var r = lastRating(w);
+  var d = lastFinishedDate(w);
+  return '<button type="button" class="readd-row" data-readd="'+esc(w.id)+'">'
+    + '<span class="thumb">'+thumbHTML(w)+'</span>'
+    + '<span class="readd-body"><h3>'+esc([w.vintage, w.name].filter(Boolean).join(" "))+'</h3>'
+    + '<span class="readd-meta">'+esc([w.producer, [w.region, w.country].filter(Boolean).join(", ")].filter(Boolean).join(" · "))+'</span>'
+    + ((r || d) ? '<span class="readd-rating">'
+      + (r ? glassesHTML(r)+'<span class="glasses-num">'+r+'/10</span>' : '')
+      + (d ? '<span>Last drunk '+esc(fmtDate(d))+'</span>' : '')
+      + '</span>' : '')
+    + '</span><span class="readd-add">Re-add</span></button>';
+}
+function renderReaddList(){
+  var list = finishedWines();
+  var el = $("#readd-list"); if (!el) return;
+  el.innerHTML = list.length ? list.map(readdRowHTML).join("")
+    : '<p class="readd-empty">Nothing finished yet — log a bottle as drunk and it will wait here, ready to re-add.</p>';
+}
+function openReadd(){ renderReaddList(); openOv("ov-readd"); }
+function readdWine(id){
+  var w = byId(id); if (!w) return;
+  w.qty = (+w.qty || 0) + 1;
+  w.list = "cellar";
+  save(); render(); closeOv("ov-readd");
+  toast("Added back to your cellar — " + [w.vintage, w.name].filter(Boolean).join(" ") + ".");
+}
+(function readdInit(){
+  var b = document.getElementById("btn-readd");
+  if (b) b.addEventListener("click", openReadd);
+  var list = document.getElementById("readd-list");
+  if (list) list.addEventListener("click", function(e){
+    var row = e.target.closest ? e.target.closest("[data-readd]") : null;
+    if (row) readdWine(row.getAttribute("data-readd"));
   });
 })();
 /* ---------- render ---------- */

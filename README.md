@@ -222,6 +222,11 @@ auth cookie; the middleware redirects to `/login` without one.
   ratings as filled wine glasses with the number alongside, and a
   sort control (rating, vintage, price, date added) next to the
   search. Applied by `scripts/patch-design2.py`; see `PATCHES.md`.
+- **Re-add a favourite:** a sixth button in the "Scan & add" grid
+  (clean 3×2 grid) opens a sheet of finished bottles, most recently
+  finished first; tapping one adds a bottle back into the cellar.
+  Applied by `scripts/patch-readd.py`; see `PATCHES.md`.
+
 
 
 ## Run locally
