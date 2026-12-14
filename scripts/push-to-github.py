@@ -64,6 +64,7 @@ FILES = [
     "scripts/patch-labelscan.py",
     "scripts/patch-ocr-accuracy.py",
     "scripts/patch-ocr-fragments.py",
+    "scripts/patch-ocr-grape.py",
     "scripts/snippets/barcode-sheet.html",
     "scripts/snippets/barcode.js",
     "scripts/snippets/premium.css",
