@@ -83,6 +83,8 @@ FILES = [
     "scripts/patch-readd.py",
     "scripts/snippets/readd.css",
     "scripts/snippets/readd.js",
+    "scripts/patch-merge.py",
+    "scripts/snippets/merge.js",
     "scripts/snippets/professional.css",
     "scripts/snippets/professional.js",
     "scripts/snippets/icon.svg",
