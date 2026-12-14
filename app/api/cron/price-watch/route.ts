@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getState, putState, type StateEnvelope } from "../../../../lib/db";
+import { safeEqual } from "../../../../lib/auth";
 import { checkWinePrice, delay, todayISO } from "../../../../lib/search-server";
 
 export const runtime = "nodejs";
@@ -29,7 +30,7 @@ const MAX_PER_RUN = 6;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get("authorization") || "";
-  if (!secret || auth !== `Bearer ${secret}`) {
+  if (!secret || !safeEqual(auth, `Bearer ${secret}`)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -48,7 +49,7 @@ export async function GET(req: Request) {
   }
 
   const wishlist = (state.wines as Record<string, unknown>[])
-    .filter((w) => w.list === "wishlist")
+    .filter((w) => w && typeof w === "object" && w.list === "wishlist")
     .sort((a, b) =>
       String(a.priceCheckedAt || "").localeCompare(String(b.priceCheckedAt || ""))
     )
@@ -84,11 +85,39 @@ export async function GET(req: Request) {
   };
 
   try {
-    await putState({
-      ...state,
-      savedAt: Date.now(),
-      priceWatchRun: summary,
-    } as StateEnvelope & { priceWatchRun: unknown });
+    // Re-read before writing and merge ONLY the price fields this run
+    // changed, by wine id. The old code wrote back the snapshot read
+    // at the start of the run, silently deleting any edit Craig made
+    // while prices were being checked (14 Dec 2026 fix). savedAt is
+    // only bumped when something actually changed.
+    const fresh = await getState();
+    const base = (fresh && Array.isArray(fresh.wines) ? fresh : state) as
+      StateEnvelope & { priceWatchRun?: unknown };
+    const priceFields = ["marketPrice", "marketPriceAt", "marketPriceSource",
+      "marketPriceUrl", "priceHistory", "priceCheckedAt"];
+    const checkedById = new Map<string, Record<string, unknown>>();
+    for (const w of wishlist) {
+      if (w.id != null) checkedById.set(String(w.id), w);
+    }
+    let changed = false;
+    for (const w of base.wines as Record<string, unknown>[]) {
+      if (!w || typeof w !== "object" || w.id == null) continue;
+      const src = checkedById.get(String(w.id));
+      if (!src) continue;
+      for (const f of priceFields) {
+        if (JSON.stringify(w[f]) !== JSON.stringify(src[f])) {
+          w[f] = src[f];
+          changed = true;
+        }
+      }
+    }
+    if (changed || JSON.stringify(base.priceWatchRun) !== JSON.stringify(summary)) {
+      await putState({
+        ...base,
+        savedAt: changed ? Date.now() : (base.savedAt ?? Date.now()),
+        priceWatchRun: summary,
+      } as StateEnvelope & { priceWatchRun: unknown });
+    }
   } catch (e) {
     console.error("[wine-cellar] cron state save failed:", e);
     return NextResponse.json({ error: "Checked prices but could not save them" }, { status: 500 });

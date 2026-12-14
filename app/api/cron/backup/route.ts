@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getState } from "../../../../lib/db";
-import { requestIsAuthed } from "../../../../lib/auth";
+import { requestIsAuthed, safeEqual } from "../../../../lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get("authorization") || "";
-  const bearerOk = Boolean(secret) && auth === `Bearer ${secret}`;
+  const bearerOk = Boolean(secret) && safeEqual(auth, `Bearer ${secret}`);
   const cookieOk = requestIsAuthed(req.headers.get("cookie"));
   if (!bearerOk && !cookieOk) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -11,21 +11,33 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const next = params.get("next") || "/";
+  const rawNext = params.get("next") || "/";
+  // Only same-site paths: an unchecked next is an open redirect
+  // (and javascript: URLs must never be navigated to).
+  const next = /^\/(?!\/)[^\\:]*$/.test(rawNext) ? rawNext : "/";
   const setup = params.get("setup");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const r = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
+    let r: Response;
+    try {
+      r = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+    } catch {
+      setBusy(false);
+      setError("Couldn't reach the server — check your connection and try again.");
+      return;
+    }
     setBusy(false);
     if (r.ok) {
       window.location.href = next;
+    } else if (r.status === 429) {
+      setError("Too many attempts — wait a few minutes and try again.");
     } else if (r.status === 503) {
       setError("The app is not set up yet — the password has not been set on the server.");
     } else {
@@ -73,12 +85,12 @@ function LoginForm() {
             Vercel dashboard, redeploy, and come back here.
           </p>
         )}
-        <label style={{ display: "block", fontSize: 14, marginBottom: 6 }}>Password</label>
+        <label htmlFor="cellar-password" style={{ display: "block", fontSize: 14, marginBottom: 6 }}>Password</label>
         <input
+          id="cellar-password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          autoFocus
           autoComplete="current-password"
           style={{
             width: "100%",
@@ -92,7 +104,7 @@ function LoginForm() {
             marginBottom: 12,
           }}
         />
-        {error && <p style={{ color: "#A33B2E", margin: "0 0 12px" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "#A33B2E", margin: "0 0 12px" }}>{error}</p>}
         <button
           type="submit"
           disabled={busy || !password}
@@ -118,7 +130,24 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <main
+          style={{
+            minHeight: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#F7F4EE",
+            color: "#1F1B18",
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
+            padding: 20,
+          }}
+        >
+          <p>Wine Cellar — loading…</p>
+        </main>
+      }
+    >
       <LoginForm />
     </Suspense>
   );
